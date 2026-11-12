@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>のこす手帖　案の比較</title>
+<style>
+  :root { --ink: #121715; --sub: #56605c; --line: #c9cfcc; --face: #f3f5f4; --on: #121715; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { margin: 0 0 12px; font-size: 1.8rem; font-weight: 800; }
+  h2 { margin: 32px 0 8px; font-size: 1.25rem; }
+  .bar { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; padding: 10px 0; background: #fff; border-bottom: 1px solid var(--line); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row > span { min-width: 3.5em; font-weight: 700; }
+  button { min-height: 48px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--on); color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #087a5e; outline-offset: 2px; }
+  .plans { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 392px), 1fr)); justify-items: center; margin-top: 16px; }
+  article { width: min(392px, 100%); display: grid; gap: 8px; }
+  article h2 { margin: 0; font-size: 1.15rem; }
+  .frame { width: 392px; max-width: 100%; height: 846px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: var(--face); }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--face); }
+  p { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>のこす手帖　案の比較</h1>
+  <p>同じ画面を並べて見られます。採用はまだ決めていません。</p>
+  <div class="bar">
+    <div class="row" role="group" aria-label="画面"><span>画面</span><span id="screens" style="display:contents"></span></div>
+    <div class="row" role="group" aria-label="文字の大きさ"><span>文字</span>
+      <button type="button" data-size="" aria-pressed="true">標準</button>
+      <button type="button" data-size="l" aria-pressed="false">大</button>
+    </div>
+  </div>
+  <div class="plans">
+    <article><h2>① 上質な手帖</h2><div class="frame"><iframe id="f1" title="① 上質な手帖"></iframe></div></article>
+    <article><h2>② 美術館の図録</h2><div class="frame"><iframe id="f2" title="② 美術館の図録"></iframe></div></article>
+    <article><h2>③ 和紙と墨</h2><div class="frame"><iframe id="f3" title="③ 和紙と墨"></iframe></div></article>
+  </div>
+
+  <h2>測った結果</h2>
+  <!-- 測定結果ここから -->
+<div class="scroll"><table>
+<thead><tr><th>測ったこと（スマホ幅・全8画面・文字 標準と大）</th><th>① 上質な手帖</th><th>② 美術館の図録</th><th>③ 和紙と墨</th></tr></thead>
+<tbody>
+<tr><td>いちばん小さい文字（15px 以上が目安）</td><td>15.3px </td><td>17.9px </td><td>19.3px </td></tr>
+<tr><td>押しにくい所（44px 未満）</td><td>0か所 </td><td>0か所 </td><td>0か所 </td></tr>
+<tr><td>文字が薄い所（4.5:1 未満）</td><td>0か所 </td><td>0か所 </td><td>0か所 </td></tr>
+<tr><td>横へのはみ出し</td><td>なし</td><td>なし</td><td>なし</td></tr>
+<tr><td>保存の二度押し</td><td>保存の表示で止まる</td><td>保存の表示で止まる</td><td>保存の表示で止まる</td></tr>
+<tr><td>画面のエラー</td><td>0件</td><td>0件</td><td>0件</td></tr>
+</tbody></table></div>
+<p>自動で測った結果です。実機、読み上げ、高齢の方の感想は確かめていません。</p>
+  <!-- 測定結果ここまで -->
+  <h2>どれを選ぶときも残る注意</h2>
+  <p>試作の書体は外部の配信サービスから読み込んでいます。アプリに入れるときは書体を同梱するか、端末の書体に置き換えます。</p>
+  <p>「ファイルで渡す」「印刷」「人を足す」などは見本で、試作の中では動きません。</p>
+</div>
+<script>
+  // 案ごとに、同じ画面を開くための名前
+  var SCREENS = [
+    ['入口', 'start', 'start', 'start'],
+    ['ホーム', 'home', 'home', 'home'],
+    ['書く', 'write', 'write', 'write'],
+    ['保存の瞬間', 'moment', 'saved', 'saved'],
+    ['見せ方', 'share', 'share', 'addr'],
+    ['もしものとき', 'mosimo', 'mosimo', 'moshimo'],
+    ['友だちへ', 'friends', 'friends', 'friends'],
+    ['カード', 'card', 'card', 'card'],
+  ];
+  var FILES = ['chic-techo.html', 'chic-gallery.html', 'chic-washi.html'];
+  var current = 1, size = '';
+  function show() {
+    FILES.forEach(function (file, i) {
+      document.getElementById('f' + (i + 1)).src = file + '?s=' + SCREENS[current][i + 1] + (size ? '&size=' + size : '');
+    });
+  }
+  var box = document.getElementById('screens');
+  SCREENS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s[0];
+    b.setAttribute('aria-pressed', String(i === current));
+    b.addEventListener('click', function () {
+      current = i;
+      box.querySelectorAll('button').forEach(function (x, n) { x.setAttribute('aria-pressed', String(n === i)); });
+      show();
+    });
+    box.appendChild(b);
+  });
+  document.querySelectorAll('[data-size]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      size = b.dataset.size;
+      document.querySelectorAll('[data-size]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      show();
+    });
+  });
+  show();
+</script>
+</body>
+</html>
