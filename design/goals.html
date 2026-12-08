@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
-<title>のこす手帖　目標の試作</title>
+<title>のこす手帖　試作</title>
 <style>
   :root {
     --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
     --bg: #fff; --cell: #f3f5f4; --hero: #e3f6ef; --press: #e6eae8; --fill: #ebeeec;
     --label: #121715; --label-2: #56605c; --label-3: #6b7571; --sep: #dde2e0;
     --tint: #0e9f7a; --tint-text: #087a5e; --btn: #2bcb9f; --btn-lip: #17a47e; --on-tint: #0b2a21;
-    --red-text: #c4162a; --red-wash: #fdecec;
+    --red-text: #c4162a; --red-wash: #fdecec; --orange-text: #9a4500; --orange-wash: #fff1e0;
     --teal: #0f7c8c; --teal-w: #e2f4f6; --pink: #c02662; --pink-w: #fce7ef;
     --orange: #a35a00; --orange-w: #fff0d9; --green: #087a5e; --green-w: #e3f6ef;
     --indigo: #4450b8; --indigo-w: #eceefb; --gray: #4b5563; --gray-w: #eceff1;
@@ -25,6 +25,7 @@
   a { color: var(--tint-text); }
   :focus-visible { outline: 3px solid var(--tint-text); outline-offset: 2px; }
   main { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(110px + env(safe-area-inset-bottom)); }
+  main:focus { outline: none; }
   h1 { font-size: 1.9rem; line-height: 1.3; margin: 8px 0 16px; font-weight: 800; }
   h2 { font-size: 1.2rem; margin: 28px 0 10px; }
   p { margin: 6px 0; }
@@ -36,13 +37,14 @@
          border: 0; border-radius: 999px; background: var(--btn); color: var(--on-tint); font-weight: 700;
          box-shadow: 0 3px 0 var(--btn-lip); cursor: pointer; text-decoration: none; white-space: nowrap; }
   .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-lip); }
+  .btn:disabled { opacity: .6; cursor: default; }
   .btn-2 { background: var(--fill); box-shadow: none; color: var(--label); }
   .btn-2:active { background: var(--press); transform: none; }
   .btn-text { background: none; box-shadow: none; color: var(--tint-text); padding: 0 12px; }
   .btn-text:active { background: var(--fill); transform: none; }
   .btn-danger { color: var(--red-text); }
   .btn-wide { width: 100%; }
-  .btn svg, .back svg, .icon-btn svg { width: 22px; height: 22px; flex: none; }
+  .btn svg, .back svg, .icon-btn svg, .rowlink svg.chev { width: 22px; height: 22px; flex: none; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
   /* 上のバー */
@@ -50,11 +52,18 @@
   .back { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 8px 0 0; background: none; border: 0;
           color: var(--tint-text); font-weight: 600; cursor: pointer; }
 
-  /* 今日の1問 */
-  .today { background: var(--hero); border-radius: 24px; padding: 20px; }
+  /* 大きなカード */
+  .hero { background: var(--hero); border-radius: 24px; padding: 20px; }
+  .card { background: var(--cell); border-radius: 24px; padding: 20px; }
   .pill { display: inline-block; background: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: 0.95rem; }
-  .today h3 { font-size: 1.3rem; line-height: 1.45; margin: 12px 0 4px; }
+  .card h3, .hero h3 { font-size: 1.3rem; line-height: 1.45; margin: 12px 0 4px; }
   .from { color: var(--label-2); font-size: 0.95rem; }
+
+  /* あしあとの数 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 16px; padding: 10px 6px; text-align: center; }
+  .stat b { display: block; font-size: 1.9rem; line-height: 1.2; color: var(--tint-text); }
+  .stat span { font-size: 0.95rem; line-height: 1.35; display: block; }
 
   /* 目標カード */
   .goals { display: grid; gap: 12px; }
@@ -62,36 +71,39 @@
           padding: 16px; border: 0; border-radius: 20px; background: var(--cell); text-align: left; cursor: pointer; }
   .goal:active { background: var(--press); }
   .goal-title { font-weight: 700; font-size: 1.1rem; line-height: 1.4; }
-  .bar { height: 8px; border-radius: 99px; background: #fff; margin-top: 8px; overflow: hidden; }
+  .bar { display: block; height: 8px; border-radius: 99px; background: #fff; margin-top: 8px; overflow: hidden; }
   .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--tint); transition: width .3s; }
   .count { color: var(--label-2); font-size: 0.95rem; white-space: nowrap; }
-  .tile { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; }
+  .tile { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; }
   .tile svg { width: 26px; height: 26px; }
-  .done-mark { color: var(--tint-text); font-weight: 700; }
 
-  /* 手帖にたまったこと */
-  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .shelf a { display: grid; gap: 4px; justify-items: center; padding: 14px 6px; border-radius: 18px; background: var(--cell);
-             color: var(--label); text-decoration: none; text-align: center; min-height: 100px; }
-  .shelf a:active { background: var(--press); }
-  .shelf b { font-size: 1.5rem; line-height: 1.2; }
-  .shelf span { font-size: 0.95rem; line-height: 1.35; }
-  .shelf .zero b { color: var(--label-3); }
+  /* 一行のリンク */
+  .rowlink { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 0; border-radius: 20px;
+             background: var(--cell); color: var(--label); text-decoration: none; text-align: left; cursor: pointer; }
+  .rowlink:active { background: var(--press); }
+  .rowlink .grow { flex: 1; display: grid; }
+  .rowlink b { font-size: 1.1rem; }
+  .rowlink .chev { color: #9aa39f; }
 
   /* 選択肢 */
   .choices { display: grid; gap: 10px; margin: 16px 0; }
   .choice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 16px;
             background: var(--cell); border: 2px solid transparent; cursor: pointer; text-align: left; width: 100%; }
-  .choice[aria-checked="true"], .choice[aria-pressed="true"] { border-color: var(--tint); background: var(--hero); font-weight: 700; }
+  .choice[aria-checked="true"] { border-color: var(--tint); background: var(--hero); font-weight: 700; }
   .choice .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #7d8783; background: #fff; display: grid; place-items: center; }
   .choice.multi .dot { border-radius: 7px; }
-  .choice[aria-checked="true"] .dot, .choice[aria-pressed="true"] .dot { border-color: var(--tint); background: var(--tint); }
-  .choice[aria-checked="true"] .dot::after, .choice[aria-pressed="true"] .dot::after { content: ""; width: 7px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
-  label.field { display: grid; gap: 6px; margin: 16px 0; font-weight: 600; }
-  input[type=text], textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #9aa39f; border-radius: 14px; background: #fff; font-weight: 400; }
+  .choice[aria-checked="true"] .dot { border-color: var(--tint); background: var(--tint); }
+  .choice[aria-checked="true"] .dot::after { content: ""; width: 7px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .chip { min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid transparent; background: var(--fill); cursor: pointer; font-weight: 600; }
+  .chip[aria-checked="true"] { border-color: var(--tint); background: var(--hero); }
+  label.field { display: grid; gap: 6px; margin: 14px 0; font-weight: 600; }
+  input[type=text], input[type=password], textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #9aa39f; border-radius: 14px; background: #fff; font-weight: 400; }
   textarea { min-height: 120px; resize: vertical; }
   input::placeholder, textarea::placeholder { color: var(--label-3); }
   .hint { color: var(--label-2); font-size: 0.95rem; font-weight: 400; }
+  .err { color: var(--red-text); font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* 一歩ずつ */
   .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -99,7 +111,7 @@
   .step .choice { background: none; flex: 1; }
   .step .choice[aria-checked="true"] { background: none; border-color: transparent; font-weight: 400; color: var(--label-2); }
   .step .choice[aria-checked="true"] .txt { text-decoration: line-through; }
-  .icon-btn { width: 48px; height: 48px; border: 0; border-radius: 12px; background: none; color: var(--label-2); cursor: pointer; display: grid; place-items: center; }
+  .icon-btn { width: 48px; height: 48px; flex: none; border: 0; border-radius: 12px; background: none; color: var(--label-2); cursor: pointer; display: grid; place-items: center; }
   .icon-btn:active { background: var(--press); }
 
   /* 手帖 */
@@ -112,6 +124,18 @@
   .entry .q { color: var(--label-2); font-size: 0.95rem; }
   .entry .a { white-space: pre-wrap; font-weight: 600; }
   .empty { padding: 4px 16px 16px; color: var(--label-2); }
+
+  /* あしあと */
+  .month { font-weight: 700; color: var(--label-2); margin: 16px 0 6px; }
+  .fps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .fp { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--cell); text-align: left; cursor: pointer; }
+  .fp:active { background: var(--press); }
+  .fp .mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff; color: var(--tint); }
+  .fp .mark svg { width: 18px; height: 18px; }
+  .fp.done { background: var(--hero); }
+  .fp.done .mark { background: var(--tint); color: #fff; }
+  .fp .grow { flex: 1; display: grid; }
+  .fp .date { color: var(--label-2); font-size: 0.95rem; white-space: nowrap; }
 
   /* 種類を選ぶ */
   .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -128,6 +152,20 @@
   .celebrate .check { width: 64px; height: 64px; margin: 0 auto 8px; }
   .celebrate .check::after { width: 14px; height: 26px; border-width: 0 5px 5px 0; }
 
+  /* 備え */
+  .caution { background: var(--orange-wash); color: var(--orange-text); border-radius: 14px; padding: 10px 14px; font-weight: 700; margin: 10px 0; }
+  .vitems { display: grid; gap: 8px; margin: 12px 0; }
+  .vitem { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 16px; padding: 10px 6px 10px 14px; }
+  .vitem .grow { flex: 1; display: grid; min-width: 0; }
+  .vitem b { overflow-wrap: anywhere; }
+  .secret { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; }
+  .show { min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--fill); cursor: pointer; font-weight: 600; white-space: nowrap; }
+  .people { display: grid; gap: 8px; margin: 12px 0; }
+  .flow { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: f; }
+  .flow li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border-radius: 16px; padding: 12px 14px; }
+  .flow li::before { counter-increment: f; content: counter(f); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hero); color: var(--tint-text); font-weight: 800; display: grid; place-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 12px; background: var(--fill); color: var(--label-2); font-weight: 700; font-size: 0.95rem; }
+
   /* 下のタブ */
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--sep);
              display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
@@ -139,7 +177,7 @@
             border-radius: 16px; background: var(--red-wash); color: var(--red-text); font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
   .toast { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 8; max-width: 536px; margin: 0 auto;
            display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 16px;
-           background: #121715; color: #fff; }
+           background: #121715; color: #fff; min-height: 56px; }
   .toast button { min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: #7fe3c4; font-weight: 700; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -150,33 +188,36 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo">取り消す</button></div>
 <nav class="tabs" aria-label="画面の切り替え">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</a>
-  <a href="#/q" data-tab="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.3A8 8 0 1 1 21 12z"/></svg>質問</a>
   <a href="#/note" data-tab="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>手帖</a>
+  <a href="#/vault" data-tab="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>備え</a>
 </nav>
 <script>
 'use strict';
 // ───────── データ（試作。本物のアプリとは別の保存場所） ─────────
-var KEY = 'nokosu-goals-proto-v1';
+var KEY = 'nokosu-life-proto-v1';
 
 var ICONS = {
   place: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   person: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   try: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   keep: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
-  leave: '<path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3M12 7v13M8 12h0"/>',
+  leave: '<path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3M12 7v13"/>',
   people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   body: '<path d="M12 20s-8-4.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.5 12 20 12 20z"/>',
   things: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   words: '<path d="M4 5h16v11H9l-5 4z"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   trash: '<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>'
 };
-function svg(name) {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+function svg(name, cls) {
+  return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
 }
 
 // 目標の種類。steps は最初に入る「一歩」の例（あとで直せる）
@@ -188,67 +229,81 @@ var KINDS = {
   leave:  { name: '残したいもの',   color: 'indigo', example: '例：母の味のレシピをまとめる',  steps: ['残すものを書き出す', '形にする（ノート・写真など）', '受け取る人に伝える'] }
 };
 
-// 手帖の分類（終活の情報がたまる場所）
+// 手帖の分類（答えがたまる場所）
 var SHELVES = [
-  { id: 'people',    name: '大切な人',         icon: 'people', color: 'pink' },
-  { id: 'emergency', name: 'もしものときの連絡', icon: 'call',   color: 'red' },
-  { id: 'medical',   name: 'からだ・医療',     icon: 'body',   color: 'teal' },
-  { id: 'things',    name: 'もの・思い出',     icon: 'things', color: 'brown' },
-  { id: 'money',     name: 'お金',             icon: 'money',  color: 'blue' },
-  { id: 'words',     name: 'ことば',           icon: 'words',  color: 'indigo' }
+  { id: 'people', name: '大切な人',     icon: 'people', color: 'pink' },
+  { id: 'notify', name: '知らせたい人', icon: 'call',   color: 'orange' },
+  { id: 'body',   name: 'からだ',       icon: 'body',   color: 'teal' },
+  { id: 'things', name: 'もの・思い出', icon: 'things', color: 'brown' },
+  { id: 'money',  name: 'お金',         icon: 'money',  color: 'blue' },
+  { id: 'words',  name: 'ことば',       icon: 'words',  color: 'indigo' }
 ];
 
 // 質問。kind の目標があるときに出る（any はいつでも）。shelf に答えがたまる
 var QUESTIONS = [
-  { id: 'place.with',  kind: 'place',  shelf: 'people',    label: '一緒に行きたい人', type: 'text', title: '「{goal}」、誰と行きたいですか', placeholder: '例：妻、長女' },
-  { id: 'place.sos',   kind: 'place',  shelf: 'emergency', label: '旅先で何かあったときの連絡先', type: 'text', title: '旅先で何かあったとき、最初に連絡してほしい人は', hint: '名前と続柄だけで大丈夫です。', placeholder: '例：長女　花子' },
-  { id: 'place.photo', kind: 'place',  shelf: 'things',    label: '写真の置き場所', type: 'choice', title: '旅の写真は、どこに残していますか',
+  { id: 'place.with',  kind: 'place',  shelf: 'people', label: '一緒に行きたい人', type: 'text', title: '「{goal}」、誰と行きたいですか', placeholder: '例：妻、長女' },
+  { id: 'place.sos',   kind: 'place',  shelf: 'notify', label: '旅先で何かあったときの連絡先', type: 'text', title: '旅先で何かあったとき、最初に連絡してほしい人は', hint: '名前と続柄だけで大丈夫です。', placeholder: '例：長女　花子' },
+  { id: 'place.photo', kind: 'place',  shelf: 'things', label: '写真の置き場所', type: 'choice', title: '旅の写真は、どこに残していますか',
     options: ['スマホの中', 'パソコンの中', 'ネットの保存先（iCloud・Googleフォトなど）', '紙のアルバム', 'まだ決めていない'] },
-  { id: 'person.tell', kind: 'person', shelf: 'emergency', label: 'もしものとき知らせる人', type: 'choice', title: '「{goal}」の相手に、もしものときは知らせてほしいですか',
-    options: ['知らせてほしい', '知らせなくてよい', 'まだ決めていない'] },
-  { id: 'person.addr', kind: 'person', shelf: 'emergency', label: '連絡先の置き場所', type: 'choice', title: '連絡先は、どこに書いてありますか',
+  { id: 'person.tell', kind: 'person', shelf: 'notify', label: '大事な知らせを届けたいか', type: 'choice', title: '「{goal}」の相手に、入院や引っ越しなど大事な知らせを届けたいですか',
+    options: ['届けたい', '届けなくてよい', 'まだ決めていない'] },
+  { id: 'person.addr', kind: 'person', shelf: 'notify', label: '連絡先の置き場所', type: 'choice', title: '連絡先は、どこに書いてありますか',
     options: ['スマホの連絡帳', '年賀状・住所録', '手帳', '覚えているだけ'] },
-  { id: 'person.more', kind: 'person', shelf: 'people',    label: 'これからも付き合いたい人', type: 'text', title: 'ほかに、これからも付き合いを続けたい人は', placeholder: '例：山田さん（同窓会の幹事）' },
-  { id: 'try.body',    kind: 'try',    shelf: 'medical',   label: 'からだのこと', type: 'multi', title: '「{goal}」のために、からだで気をつけていることは',
+  { id: 'person.more', kind: 'person', shelf: 'people', label: 'これからも付き合いたい人', type: 'text', title: 'ほかに、これからも付き合いを続けたい人は', placeholder: '例：山田さん（同窓会の幹事）' },
+  { id: 'try.body',    kind: 'try',    shelf: 'body',   label: 'からだのこと', type: 'multi', title: '「{goal}」のために、からだで気をつけていることは',
     options: ['持病がある', '飲んでいる薬がある', '定期的に通院している', 'とくにない'] },
-  { id: 'try.clinic',  kind: 'try',    shelf: 'medical',   label: 'かかりつけ', type: 'text', title: 'かかりつけの病院はありますか', placeholder: '例：みどり内科クリニック' },
-  { id: 'try.tools',   kind: 'try',    shelf: 'things',    label: '道具の行き先', type: 'choice', title: '続けられなくなったら、道具はどうしてほしいですか',
-    options: ['家族に任せる', '仲間に譲る', '処分してよい', 'まだ決めていない'] },
-  { id: 'keep.mates',  kind: 'keep',   shelf: 'people',    label: '一緒に楽しむ仲間', type: 'text', title: '「{goal}」を一緒に楽しんでいる人は', placeholder: '例：散歩仲間の佐藤さん' },
-  { id: 'keep.life',   kind: 'keep',   shelf: 'medical',   label: '暮らし方の希望', type: 'choice', title: 'この先も続けるために、どこで暮らしたいですか',
+  { id: 'try.clinic',  kind: 'try',    shelf: 'body',   label: 'かかりつけ', type: 'text', title: 'かかりつけの病院はありますか', placeholder: '例：みどり内科クリニック' },
+  { id: 'try.tools',   kind: 'try',    shelf: 'things', label: '道具や作品の行き先', type: 'choice', title: '道具や作品は、将来どうしたいですか',
+    options: ['家族に任せる', '仲間に譲る', '手放してよい', 'まだ決めていない'] },
+  { id: 'keep.mates',  kind: 'keep',   shelf: 'people', label: '一緒に楽しむ仲間', type: 'text', title: '「{goal}」を一緒に楽しんでいる人は', placeholder: '例：散歩仲間の佐藤さん' },
+  { id: 'keep.life',   kind: 'keep',   shelf: 'body',   label: '暮らし方の希望', type: 'choice', title: 'この先も続けるために、どこで暮らしたいですか',
     options: ['できるだけ自宅で', '家族の近くで', '施設でもよい', 'まだ考えていない'] },
-  { id: 'keep.bank',   kind: 'keep',   shelf: 'money',     label: 'よく使う銀行', type: 'text', title: '暮らしのお金は、どの銀行に入っていますか', hint: '銀行の名前だけ。口座番号や暗証番号は書かないでください。', placeholder: '例：〇〇銀行　駅前支店' },
-  { id: 'leave.to',    kind: 'leave',  shelf: 'words',     label: '受け取ってほしい人', type: 'text', title: '「{goal}」、誰に受け取ってほしいですか', placeholder: '例：孫の陽太' },
-  { id: 'leave.msg',   kind: 'leave',  shelf: 'words',     label: '受け取る人へのひとこと', type: 'textarea', title: '受け取る人へ、ひとこと' },
-  { id: 'leave.more',  kind: 'leave',  shelf: 'things',    label: '譲りたいもの', type: 'text', title: 'ほかに、誰かに譲りたいものはありますか', placeholder: '例：腕時計を長男に' },
-  { id: 'any.joy',     kind: 'any',    shelf: 'words',     label: 'いま楽しみにしていること', type: 'textarea', title: 'いま、いちばん楽しみにしていることは' },
-  { id: 'any.cheer',   kind: 'any',    shelf: 'people',    label: '応援してくれる人', type: 'text', title: '目標を応援してくれる人は', placeholder: '例：妹の和子' },
-  { id: 'any.card',    kind: 'any',    shelf: 'medical',   label: '保険証・お薬手帳の場所', type: 'text', title: '保険証やお薬手帳は、どこにしまっていますか', placeholder: '例：台所の引き出しの上の段' }
+  { id: 'keep.bank',   kind: 'keep',   shelf: 'money',  label: 'よく使う銀行', type: 'text', title: '暮らしのお金は、どの銀行に入っていますか', hint: '銀行の名前だけ。口座番号や暗証番号は書かないでください。', placeholder: '例：〇〇銀行　駅前支店' },
+  { id: 'leave.to',    kind: 'leave',  shelf: 'words',  label: '受け取ってほしい人', type: 'text', title: '「{goal}」、誰に受け取ってほしいですか', placeholder: '例：孫の陽太' },
+  { id: 'leave.msg',   kind: 'leave',  shelf: 'words',  label: '受け取る人へのひとこと', type: 'textarea', title: '受け取る人へ、ひとこと' },
+  { id: 'leave.more',  kind: 'leave',  shelf: 'things', label: '譲りたいもの', type: 'text', title: 'ほかに、誰かに譲りたいものはありますか', placeholder: '例：腕時計を長男に' },
+  { id: 'any.joy',     kind: 'any',    shelf: 'words',  label: 'いま楽しみにしていること', type: 'textarea', title: 'いま、いちばん楽しみにしていることは' },
+  { id: 'any.cheer',   kind: 'any',    shelf: 'people', label: '応援してくれる人', type: 'text', title: '目標を応援してくれる人は', placeholder: '例：妹の和子' },
+  { id: 'any.card',    kind: 'any',    shelf: 'body',   label: '保険証・お薬手帳の場所', type: 'text', title: '保険証やお薬手帳は、どこにしまっていますか', placeholder: '例：台所の引き出しの上の段' }
 ];
 
+var VAULT_KINDS = ['スマホ・タブレット', 'パソコン', 'ネットのアカウント', 'その他'];
+
+// ───────── 日付 ─────────
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today() { return isoOf(new Date()); }
+function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return isoOf(d); }
+function md(iso) { var p = iso.split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; }
+function ymd(iso) { var p = iso.split('-'); return p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日'; }
+function ym(iso) { var p = iso.split('-'); return p[0] + '年' + Number(p[1]) + '月'; }
+
 // ───────── 保存 ─────────
-function emptyState() { return { goals: [], answers: {}, skipped: [] }; }
+function emptyState() { return { goals: [], answers: {}, skipped: [], lastActive: '', vault: null, trusted: [], signalDays: 60 }; }
 var state = load();
 function load() {
   try {
     var raw = localStorage.getItem(KEY);
     if (!raw) return emptyState();
-    var s = JSON.parse(raw);
-    return { goals: s.goals || [], answers: s.answers || {}, skipped: s.skipped || [] };
-  } catch (e) { return emptyState(); }
+    var s = JSON.parse(raw), e = emptyState();
+    Object.keys(e).forEach(function (k) { if (s[k] === undefined) s[k] = e[k]; });
+    return s;
+  } catch (err) { return emptyState(); }
 }
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     hideBanner();
     return true;
-  } catch (e) {
+  } catch (err) {
     showBanner('この端末に保存できませんでした。書いた内容は画面に残っています。');
     return false;
   }
 }
+// 目標や答えを書くことが「元気のしるし」になる
+function touch() { state.lastActive = today(); }
 function snapshot() { return JSON.stringify(state); }
-function restore(snap) { state = JSON.parse(snap); save(); render(); }
+function restore(snap) { state = JSON.parse(snap); closeVault(); save(); render(); }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -267,7 +322,6 @@ function slotsFor() {
 function slotByKey(key) { return slotsFor().filter(function (s) { return s.key === key; })[0]; }
 function nextSlot(exceptKey) {
   var open = slotsFor().filter(function (s) { return !state.answers[s.key] && s.key !== exceptKey && !(s.goal && s.goal.doneAt); });
-  // 目標の質問を先に。「あとで」にした質問は後ろへ
   open.sort(function (a, b) {
     var sa = state.skipped.indexOf(a.key) >= 0 ? 1 : 0, sb = state.skipped.indexOf(b.key) >= 0 ? 1 : 0;
     if (sa !== sb) return sa - sb;
@@ -277,13 +331,51 @@ function nextSlot(exceptKey) {
 }
 function titleOf(slot) { return slot.q.title.replace('{goal}', slot.goal ? slot.goal.title : ''); }
 function answerText(v) { return Array.isArray(v) ? v.join('、') : v; }
-function shelfCount(id) {
-  return Object.keys(state.answers).filter(function (k) {
-    var q = QUESTIONS.filter(function (x) { return x.id === k.split('@')[0]; })[0];
-    return q && q.shelf === id;
-  }).length;
-}
 function totalAnswers() { return Object.keys(state.answers).length; }
+function stepsDone() { return state.goals.reduce(function (n, g) { return n + g.steps.filter(function (s) { return s.done; }).length; }, 0); }
+
+// あしあと：目標を決めた日・一歩を進めた日・かなえた日（記録から作るので、取り消すと消える）
+function footprints() {
+  var list = [];
+  state.goals.forEach(function (g) {
+    if (g.createdAt) list.push({ date: g.createdAt, type: 'new', order: 0, text: '目標を決めた', sub: g.title, goal: g });
+    g.steps.forEach(function (s) { if (s.done && s.doneAt) list.push({ date: s.doneAt, type: 'step', order: 1, text: s.text, sub: g.title, goal: g }); });
+    if (g.doneAt) list.push({ date: g.doneAt, type: 'done', order: 2, text: 'かなえた', sub: g.title, goal: g });
+  });
+  list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.order - a.order; });
+  return list;
+}
+
+// ───────── 安心ボックス（端末の中で暗号化。合言葉は保存しない） ─────────
+var vault = { key: null, items: null, busy: false };
+function closeVault() { vault.key = null; vault.items = null; }
+function b64(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+function unb64(str) { var s = atob(str), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+function deriveKey(pass, salt) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  });
+}
+// 中身を暗号化して保存する。失敗したら元に戻して false
+function sealVault(items, key, saltB64) {
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(items))).then(function (ct) {
+    var before = state.vault;
+    state.vault = { v: 1, salt: saltB64, iv: b64(iv), ct: b64(ct) };
+    touch();
+    if (!save()) { state.vault = before; return false; }
+    return true;
+  });
+}
+function openVault(pass) {
+  return deriveKey(pass, unb64(state.vault.salt)).then(function (key) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(state.vault.iv) }, key, unb64(state.vault.ct)).then(function (pt) {
+      vault.key = key;
+      vault.items = JSON.parse(new TextDecoder().decode(pt));
+      return true;
+    }, function () { return false; });
+  });
+}
 
 // ───────── 表示のしかけ ─────────
 var main = document.getElementById('main');
@@ -292,82 +384,77 @@ function setTabs(tab) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
-function tile(kindOrShelf, icon) {
-  var c = kindOrShelf.color;
-  var map = { teal: ['--teal', '--teal-w'], pink: ['--pink', '--pink-w'], orange: ['--orange', '--orange-w'], green: ['--green', '--green-w'],
-              indigo: ['--indigo', '--indigo-w'], red: ['--red-text', '--red-wash'], brown: ['--brown', '--brown-w'], blue: ['--blue', '--blue-w'] }[c];
-  return '<span class="tile" style="color:var(' + map[0] + ');background:var(' + map[1] + ')">' + svg(icon) + '</span>';
+var COLORS = { teal: ['--teal', '--teal-w'], pink: ['--pink', '--pink-w'], orange: ['--orange', '--orange-w'], green: ['--green', '--green-w'],
+  indigo: ['--indigo', '--indigo-w'], brown: ['--brown', '--brown-w'], blue: ['--blue', '--blue-w'], gray: ['--gray', '--gray-w'] };
+function tile(color, icon) {
+  var c = COLORS[color];
+  return '<span class="tile" style="color:var(' + c[0] + ');background:var(' + c[1] + ')">' + svg(icon) + '</span>';
 }
 var bannerEl = document.getElementById('banner');
 function showBanner(t) { bannerEl.textContent = t; bannerEl.classList.remove('hidden'); }
 function hideBanner() { bannerEl.classList.add('hidden'); }
 var toastEl = document.getElementById('toast'), toastTimer = null, toastUndo = null;
-function toast(text, undoSnap) {
+function toast(text, undoFn) {
   document.getElementById('toast-text').textContent = text;
-  var b = document.getElementById('toast-undo');
-  toastUndo = undoSnap || null;
-  b.classList.toggle('hidden', !undoSnap);
+  toastUndo = undoFn || null;
+  document.getElementById('toast-undo').classList.toggle('hidden', !undoFn);
   toastEl.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toastEl.classList.add('hidden'); }, undoSnap ? 7000 : 3500);
+  toastTimer = setTimeout(function () { toastEl.classList.add('hidden'); }, undoFn ? 7000 : 3500);
 }
 document.getElementById('toast-undo').addEventListener('click', function () {
-  if (toastUndo) restore(toastUndo);
+  var fn = toastUndo;
   toastEl.classList.add('hidden');
-  toast('元に戻しました');
+  if (fn) Promise.resolve(fn()).then(function (ok) { if (ok !== false) toast('元に戻しました'); });
 });
+function undoSnap(snap) { return function () { restore(snap); }; }
+function focusSel(sel) { var el = main.querySelector(sel); if (el) el.focus(); }
+function back() { if (history.length > 1) history.back(); else location.hash = '#/'; }
 
-// ───────── 画面 ─────────
+// ───────── ホーム ─────────
 function viewHome() {
   setTabs('home');
-  var goals = activeGoals(), done = state.goals.filter(function (g) { return g.doneAt; });
+  var goals = activeGoals();
   var html = '<h1>のこす手帖</h1>';
 
   if (!state.goals.length) {
-    html += '<section class="today"><span class="pill">はじめに</span>' +
+    html += '<section class="hero"><span class="pill">はじめに</span>' +
       '<h3>これから、かなえたいことは何ですか</h3>' +
-      '<p class="sub">目標をひとつ決めると、それに合わせて質問が届きます。</p>' +
       '<div class="row" style="margin-top:14px"><a class="btn" href="#/add">目標を決める</a>' +
       '<button type="button" class="btn btn-text" id="sample">見本を入れて見る</button></div></section>';
   } else {
+    var doneCount = state.goals.length - goals.length;
+    html += '<section class="hero" aria-labelledby="fp-h"><span class="pill" id="fp-h">これまでのあしあと</span>' +
+      '<div class="stats">' +
+      '<a class="stat" href="#/note" style="text-decoration:none;color:inherit"><b>' + doneCount + '</b><span>かなえた</span></a>' +
+      '<a class="stat" href="#/note" style="text-decoration:none;color:inherit"><b>' + stepsDone() + '</b><span>進めた一歩</span></a>' +
+      '<a class="stat" href="#/note" style="text-decoration:none;color:inherit"><b>' + totalAnswers() + '</b><span>書いた答え</span></a>' +
+      '</div></section>';
+
+    if (goals.length) {
+      html += '<h2>いまの目標</h2><div class="goals">';
+      goals.forEach(function (g) {
+        var k = KINDS[g.kind], n = g.steps.filter(function (s) { return s.done; }).length, t = g.steps.length;
+        html += '<button type="button" class="goal" data-goal="' + g.id + '">' + tile(k.color, g.kind) +
+          '<span><span class="goal-title">' + esc(g.title) + '</span>' +
+          '<span class="bar" aria-hidden="true"><i style="width:' + (t ? Math.round(n / t * 100) : 0) + '%"></i></span></span>' +
+          '<span class="count">' + n + ' / ' + t + '</span></button>';
+      });
+      html += '</div>';
+    }
+    html += '<p style="margin-top:12px"><a class="btn btn-2 btn-wide" href="#/add">' + svg('plus') + '目標を足す</a></p>';
+
     var slot = nextSlot();
     if (slot) {
-      html += '<section class="today" aria-labelledby="today-h"><span class="pill">今日の1問</span>' +
-        '<h3 id="today-h">' + esc(titleOf(slot)) + '</h3>' +
+      html += '<h2>今日の1問</h2><section class="card" aria-label="今日の1問">' +
+        '<h3 style="margin-top:0">' + esc(titleOf(slot)) + '</h3>' +
         (slot.goal ? '<p class="from">目標「' + esc(slot.goal.title) + '」から</p>' : '') +
         '<div class="row" style="margin-top:14px"><a class="btn" href="#/q/' + encodeURIComponent(slot.key) + '">答える</a></div></section>';
     }
-  }
 
-  if (goals.length) {
-    html += '<h2>わたしの目標</h2><div class="goals">';
-    goals.forEach(function (g) {
-      var k = KINDS[g.kind], n = g.steps.filter(function (s) { return s.done; }).length, t = g.steps.length;
-      html += '<button type="button" class="goal" data-goal="' + g.id + '">' + tile(k, g.kind) +
-        '<span><span class="goal-title">' + esc(g.title) + '</span>' +
-        '<span class="bar" aria-hidden="true"><i style="width:' + (t ? Math.round(n / t * 100) : 0) + '%"></i></span></span>' +
-        '<span class="count">' + n + ' / ' + t + '</span></button>';
-    });
-    html += '</div>';
-  }
-  if (state.goals.length) html += '<p style="margin-top:12px"><a class="btn btn-2 btn-wide" href="#/add">' + svg('plus') + '目標を足す</a></p>';
-
-  if (done.length) {
-    html += '<h2>かなえたこと</h2><div class="goals">';
-    done.forEach(function (g) {
-      html += '<button type="button" class="goal" data-goal="' + g.id + '">' + tile(KINDS[g.kind], g.kind) +
-        '<span class="goal-title">' + esc(g.title) + '</span><span class="done-mark">' + esc(g.doneAt) + '</span></button>';
-    });
-    html += '</div>';
-  }
-
-  if (state.goals.length) {
-    html += '<h2>手帖にたまったこと</h2><div class="shelf">';
-    SHELVES.forEach(function (s) {
-      var c = shelfCount(s.id);
-      html += '<a href="#/note/' + s.id + '"' + (c ? '' : ' class="zero"') + '><b>' + c + '</b><span>' + s.name + '</span></a>';
-    });
-    html += '</div><p class="sub" style="margin-top:8px">答えた内容は、もしものとき家族が困らない情報として手帖にまとまります。</p>';
+    var vText = state.vault ? 'しまってあります' : 'まだ作っていません';
+    html += '<h2>備え</h2><a class="rowlink" href="#/vault">' + tile('gray', 'lock') +
+      '<span class="grow"><b>安心ボックス</b><span class="sub">' + vText + '・信頼できる人 ' + state.trusted.length + '人</span></span>' + svg('chevron', 'chev') + '</a>';
   }
   main.innerHTML = html;
   main.querySelectorAll('[data-goal]').forEach(function (b) { b.onclick = function () { location.hash = '#/goal/' + b.dataset.goal; }; });
@@ -375,19 +462,20 @@ function viewHome() {
   if (sample) sample.onclick = loadSample;
 }
 
+// ───────── 目標を決める ─────────
 function viewAdd() {
   setTabs('home');
   var picked = 'place';
-  main.innerHTML = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + 'ホーム</button></div>' +
+  main.innerHTML = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + 'もどる</button></div>' +
     '<h1>目標を決める</h1>' +
     '<div class="kinds" role="radiogroup" aria-label="目標の種類">' +
     Object.keys(KINDS).map(function (id) {
-      return '<button type="button" class="kind" role="radio" aria-checked="' + (id === picked) + '" data-kind="' + id + '">' + tile(KINDS[id], id) + '<b>' + KINDS[id].name + '</b></button>';
+      return '<button type="button" class="kind" role="radio" aria-checked="' + (id === picked) + '" data-kind="' + id + '">' + tile(KINDS[id].color, id) + '<b>' + KINDS[id].name + '</b></button>';
     }).join('') + '</div>' +
     '<label class="field">目標<input type="text" id="title" placeholder="' + KINDS[picked].example + '" maxlength="60"></label>' +
-    '<p id="err" class="hint hidden" role="alert" style="color:var(--red-text);font-weight:700">目標を書いてください。</p>' +
+    '<p id="err" class="err hidden" role="alert">目標を書いてください。</p>' +
     '<button type="button" class="btn btn-wide" id="create">決める</button>';
-  document.getElementById('back').onclick = function () { location.hash = '#/'; };
+  document.getElementById('back').onclick = back;
   main.querySelectorAll('[data-kind]').forEach(function (b) {
     b.onclick = function () {
       picked = b.dataset.kind;
@@ -401,28 +489,31 @@ function viewAdd() {
     var title = document.getElementById('title').value.trim();
     if (!title) { document.getElementById('err').classList.remove('hidden'); document.getElementById('title').focus(); return; }
     busy = true;
-    var g = { id: uid(), kind: picked, title: title, steps: KINDS[picked].steps.map(function (t) { return { id: uid(), text: t, done: false }; }), doneAt: '' };
+    var g = { id: uid(), kind: picked, title: title, createdAt: today(), doneAt: '',
+      steps: KINDS[picked].steps.map(function (t) { return { id: uid(), text: t, done: false, doneAt: '' }; }) };
     state.goals.push(g);
+    touch();
     if (!save()) { state.goals.pop(); busy = false; return; }
-    location.hash = '#/goal/' + g.id;
+    location.replace('#/goal/' + g.id);
     toast('目標を決めました');
   };
 }
 
+// ───────── 目標 ─────────
 function viewGoal(id) {
   setTabs('home');
   var g = goalById(id);
-  if (!g) { location.hash = '#/'; return; }
+  if (!g) { location.replace('#/'); return; }
   var k = KINDS[g.kind], n = g.steps.filter(function (s) { return s.done; }).length;
   var open = slotsFor().filter(function (s) { return s.goal && s.goal.id === g.id; });
   var answered = open.filter(function (s) { return state.answers[s.key]; }).length;
-  var html = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + 'ホーム</button></div>' +
-    '<div class="row" style="gap:12px;margin-top:4px">' + tile(k, g.kind) + '<span class="sub">' + k.name + '</span></div>' +
-    '<h1>' + esc(g.title) + '</h1>';
+  var html = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + 'もどる</button></div>' +
+    '<div class="row" style="gap:12px;margin-top:4px">' + tile(k.color, g.kind) + '<span class="sub">' + k.name + '</span></div>' +
+    '<h1 tabindex="-1">' + esc(g.title) + '</h1>';
 
   if (g.doneAt) {
-    html += '<section class="saved celebrate"><div class="check" aria-hidden="true"></div><h3 style="justify-content:center">かないました</h3><p class="sub">' + esc(g.doneAt) + '</p></section>' +
-      '<p style="margin-top:12px"><button type="button" class="btn btn-2 btn-wide" id="reopen">まだ続ける（かなえたを取り消す）</button></p>';
+    html += '<section class="saved celebrate"><div class="check" aria-hidden="true"></div><h3 style="justify-content:center">かないました</h3><p class="sub">' + ymd(g.doneAt) + '</p></section>' +
+      '<p style="margin-top:12px"><button type="button" class="btn btn-2 btn-wide" id="reopen">まだ続ける</button></p>';
   } else {
     html += '<h2>一歩ずつ <span class="sub" style="font-weight:400">' + n + ' / ' + g.steps.length + '</span></h2><ul class="steps">' +
       g.steps.map(function (s) {
@@ -445,18 +536,19 @@ function viewGoal(id) {
     '<p style="margin-top:24px"><button type="button" class="btn btn-text btn-danger" id="delgoal">この目標を消す</button></p>';
   main.innerHTML = html;
 
-  document.getElementById('back').onclick = function () { location.hash = '#/'; };
+  document.getElementById('back').onclick = back;
   main.querySelectorAll('[data-step]').forEach(function (b) {
     b.onclick = function () {
       var s = g.steps.filter(function (x) { return x.id === b.dataset.step; })[0];
-      s.done = !s.done; save(); render(); focusSel('[data-step="' + s.id + '"]');
+      s.done = !s.done; s.doneAt = s.done ? today() : '';
+      touch(); save(); render(); focusSel('[data-step="' + s.id + '"]');
     };
   });
   main.querySelectorAll('[data-del]').forEach(function (b) {
     b.onclick = function () {
       var snap = snapshot(), s = g.steps.filter(function (x) { return x.id === b.dataset.del; })[0];
       g.steps = g.steps.filter(function (x) { return x !== s; }); save(); render();
-      toast('「' + s.text + '」を消しました', snap);
+      toast('「' + s.text + '」を消しました', undoSnap(snap));
     };
   });
   var add = document.getElementById('addstep');
@@ -464,7 +556,8 @@ function viewGoal(id) {
     var addIt = function () {
       var inp = document.getElementById('newstep'), t = inp.value.trim();
       if (!t) { inp.focus(); return; }
-      g.steps.push({ id: uid(), text: t, done: false });
+      g.steps.push({ id: uid(), text: t, done: false, doneAt: '' });
+      touch();
       if (!save()) { g.steps.pop(); return; }
       render(); focusSel('#newstep');
     };
@@ -472,10 +565,7 @@ function viewGoal(id) {
     document.getElementById('newstep').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) addIt(); };
   }
   var ach = document.getElementById('achieve');
-  if (ach) ach.onclick = function () {
-    var d = new Date(); g.doneAt = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
-    save(); render(); focusSel('h1');
-  };
+  if (ach) ach.onclick = function () { g.doneAt = today(); touch(); save(); render(); focusSel('h1'); };
   var reopen = document.getElementById('reopen');
   if (reopen) reopen.onclick = function () { g.doneAt = ''; save(); render(); };
   main.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { location.hash = '#/q/' + encodeURIComponent(b.dataset.q) + '?back=goal'; }; });
@@ -483,46 +573,38 @@ function viewGoal(id) {
     var snap = snapshot();
     state.goals = state.goals.filter(function (x) { return x !== g; });
     Object.keys(state.answers).forEach(function (k2) { if (k2.split('@')[1] === g.id) delete state.answers[k2]; });
-    save(); location.hash = '#/';
-    toast('目標を消しました', snap);
+    save(); location.replace('#/');
+    toast('目標を消しました', undoSnap(snap));
   };
 }
 
+// ───────── 質問 ─────────
 function viewQuestion(key, backTo) {
-  setTabs('q');
+  setTabs(backTo === 'note' ? 'note' : 'home');
   if (!key) {
-    if (!state.goals.length) {
-      main.innerHTML = '<h1>質問</h1><p class="sub">目標を決めると、質問が届きます。</p><p style="margin-top:14px"><a class="btn" href="#/add">目標を決める</a></p>';
-      return;
-    }
-    var s0 = nextSlot();
-    if (!s0) {
-      main.innerHTML = '<h1>質問</h1><section class="saved"><h3><span class="check" aria-hidden="true"></span>いまの質問は全部答えました</h3><p class="sub">目標を足すと、新しい質問が届きます。</p></section>' +
-        '<p style="margin-top:14px"><a class="btn btn-2" href="#/add">目標を足す</a></p>';
-      return;
-    }
+    var s0 = state.goals.length ? nextSlot() : null;
+    if (!s0) { location.replace('#/'); return; }
     key = s0.key;
   }
   var slot = slotByKey(key);
-  if (!slot) { location.hash = '#/q'; return; }
+  if (!slot) { location.replace('#/'); return; }
   var q = slot.q, prev = state.answers[key], value = prev ? prev.value : (q.type === 'multi' ? [] : '');
   var shelf = SHELVES.filter(function (s) { return s.id === q.shelf; })[0];
-  var backLabel = backTo === 'goal' ? '目標' : backTo === 'note' ? '手帖' : 'ホーム';
 
-  var html = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + backLabel + '</button></div>' +
+  var html = '<div class="top"><button type="button" class="back" id="back">' + svg('back') + 'もどる</button></div>' +
     (slot.goal ? '<p class="from">目標「' + esc(slot.goal.title) + '」から</p>' : '') +
-    '<h1 style="font-size:1.6rem">' + esc(titleOf(slot)) + '</h1>' +
+    '<h1 style="font-size:1.6rem" id="qtitle">' + esc(titleOf(slot)) + '</h1>' +
     (q.hint ? '<p class="hint">' + esc(q.hint) + '</p>' : '');
   if (q.type === 'choice' || q.type === 'multi') {
-    html += '<div class="choices" role="' + (q.type === 'choice' ? 'radiogroup' : 'group') + '" aria-label="答え">' +
+    html += '<div class="choices" role="' + (q.type === 'choice' ? 'radiogroup' : 'group') + '" aria-labelledby="qtitle">' +
       q.options.map(function (o) {
         var on = q.type === 'multi' ? value.indexOf(o) >= 0 : value === o;
         return '<button type="button" class="choice' + (q.type === 'multi' ? ' multi' : '') + '" role="' + (q.type === 'choice' ? 'radio' : 'checkbox') + '" aria-checked="' + on + '" data-opt="' + esc(o) + '"><span class="dot" aria-hidden="true"></span>' + esc(o) + '</button>';
       }).join('') + '</div>';
   } else if (q.type === 'text') {
-    html += '<label class="field"><span class="hidden">答え</span><input type="text" id="ans" value="' + esc(value) + '" placeholder="' + esc(q.placeholder || '') + '" maxlength="200"></label>';
+    html += '<label class="field"><span class="sr">答え</span><input type="text" id="ans" value="' + esc(value) + '" placeholder="' + esc(q.placeholder || '') + '" maxlength="200"></label>';
   } else {
-    html += '<label class="field"><span class="hidden">答え</span><textarea id="ans" maxlength="1000">' + esc(value) + '</textarea></label>';
+    html += '<label class="field"><span class="sr">答え</span><textarea id="ans" maxlength="1000">' + esc(value) + '</textarea></label>';
   }
   html += '<p id="msg" class="hint" role="status"></p>' +
     '<button type="button" class="btn btn-wide" id="savebtn">保存する</button>' +
@@ -531,7 +613,7 @@ function viewQuestion(key, backTo) {
     '<span class="sub" style="font-size:.95rem">手帖の「' + shelf.name + '」に入ります</span></div>';
   main.innerHTML = html;
 
-  document.getElementById('back').onclick = function () { history.length > 1 ? history.back() : (location.hash = '#/'); };
+  document.getElementById('back').onclick = back;
   main.querySelectorAll('[data-opt]').forEach(function (b) {
     b.onclick = function () {
       var o = b.dataset.opt;
@@ -542,6 +624,7 @@ function viewQuestion(key, backTo) {
         value = value.indexOf(o) >= 0 ? value.filter(function (v) { return v !== o; }) : value.concat([o]);
         b.setAttribute('aria-checked', String(value.indexOf(o) >= 0));
       }
+      document.getElementById('msg').textContent = '';
     };
   });
   var ansEl = document.getElementById('ans');
@@ -555,10 +638,13 @@ function viewQuestion(key, backTo) {
     if (!v || (Array.isArray(v) && !v.length)) { msg.textContent = '答えを選ぶか、書いてください。答えにくいときは「あとで」を押してください。'; return; }
     saving = true;
     var before = state.answers[key];
-    state.answers[key] = { value: v };
+    state.answers[key] = { value: v, at: today() };
     state.skipped = state.skipped.filter(function (k2) { return k2 !== key; });
+    var lastBefore = state.lastActive;
+    touch();
     if (!save()) {
       if (before) state.answers[key] = before; else delete state.answers[key];
+      state.lastActive = lastBefore;
       msg.textContent = '保存できませんでした。書いた内容は残っています。もう一度押してください。';
       saving = false; return;
     }
@@ -569,14 +655,14 @@ function viewQuestion(key, backTo) {
     if (state.skipped.indexOf(key) < 0) state.skipped.push(key);
     save();
     var n = nextSlot(key);
-    location.hash = n && n.key !== key ? '#/q/' + encodeURIComponent(n.key) : '#/';
+    location.replace(n && n.key !== key ? '#/q/' + encodeURIComponent(n.key) : '#/');
   };
   var clear = document.getElementById('clear');
   if (clear) clear.onclick = function () {
     var snap = snapshot();
     delete state.answers[key]; save();
-    toast('答えを消しました', snap);
-    history.length > 1 ? history.back() : (location.hash = '#/');
+    toast('答えを消しました', undoSnap(snap));
+    back();
   };
 }
 
@@ -584,7 +670,7 @@ function viewSaved(slot, shelf, backTo) {
   var n = nextSlot(slot.key);
   main.innerHTML = '<section class="saved" aria-labelledby="saved-h"><h3 id="saved-h" tabindex="-1"><span class="check" aria-hidden="true"></span>保存しました</h3>' +
     '<p>手帖の「' + shelf.name + '」に入りました。</p>' +
-    '<p class="sub">手帖にたまった答え：' + totalAnswers() + '件</p></section>' +
+    '<p class="sub">書いた答え：' + totalAnswers() + '件</p></section>' +
     '<div class="choices" id="after" inert>' +
     (n ? '<a class="btn btn-wide" href="#/q/' + encodeURIComponent(n.key) + '">次の質問へ</a>' : '') +
     (backTo === 'goal' && slot.goal ? '<a class="btn btn-2 btn-wide" href="#/goal/' + slot.goal.id + '">目標にもどる</a>' : '<a class="btn btn-2 btn-wide" href="#/">ホームへ</a>') +
@@ -594,12 +680,30 @@ function viewSaved(slot, shelf, backTo) {
   setTimeout(function () { var a = document.getElementById('after'); if (a) a.inert = false; }, 600);
 }
 
+// ───────── 手帖（あしあと と 答え） ─────────
 function viewNote(focusShelf) {
   setTabs('note');
-  var html = '<h1>手帖</h1><p class="sub">答えたことが、ここにまとまります。押すと直せます。</p>';
+  var fps = footprints();
+  var html = '<h1>手帖</h1><h2 style="margin-top:8px">あしあと</h2>';
+  if (!fps.length) {
+    html += '<p class="sub">目標を決めて一歩を進めると、ここにたまっていきます。</p>';
+  } else {
+    var lastMonth = '';
+    html += '<div>';
+    fps.forEach(function (f) {
+      var m = ym(f.date);
+      if (m !== lastMonth) { if (lastMonth) html += '</ul>'; html += '<p class="month">' + m + '</p><ul class="fps">'; lastMonth = m; }
+      html += '<li><button type="button" class="fp' + (f.type === 'done' ? ' done' : '') + '" data-goal="' + f.goal.id + '">' +
+        '<span class="mark">' + svg(f.type === 'new' ? 'flag' : 'check') + '</span>' +
+        '<span class="grow"><b>' + esc(f.text) + '</b><span class="sub">' + esc(f.sub) + '</span></span>' +
+        '<span class="date">' + md(f.date) + '</span></button></li>';
+    });
+    html += '</ul></div>';
+  }
+  html += '<h2>答えたこと</h2>';
   SHELVES.forEach(function (s) {
     var items = slotsFor().filter(function (x) { return x.q.shelf === s.id && state.answers[x.key]; });
-    html += '<section class="group" id="shelf-' + s.id + '" tabindex="-1" aria-labelledby="h-' + s.id + '"><h3 id="h-' + s.id + '">' + tile(s, s.icon) + s.name + '</h3>' +
+    html += '<section class="group" id="shelf-' + s.id + '" tabindex="-1" aria-labelledby="h-' + s.id + '"><h3 id="h-' + s.id + '">' + tile(s.color, s.icon) + s.name + '</h3>' +
       (items.length ? items.map(function (x) {
         return '<button type="button" class="entry" data-q="' + esc(x.key) + '"><span class="q">' + esc(x.q.label) + (x.goal ? '（' + esc(x.goal.title) + '）' : '') + '</span><br><span class="a">' + esc(answerText(state.answers[x.key].value)) + '</span></button>';
       }).join('') : '<p class="empty">まだありません</p>') + '</section>';
@@ -607,61 +711,237 @@ function viewNote(focusShelf) {
   html += '<p class="hint" style="margin-top:16px">この手帖に法的効力はありません。財産の分け方は遺言書で。</p>' +
     '<p style="margin-top:20px"><button type="button" class="btn btn-text btn-danger" id="reset">試作のデータをすべて消す</button></p>';
   main.innerHTML = html;
+  main.querySelectorAll('[data-goal]').forEach(function (b) { b.onclick = function () { location.hash = '#/goal/' + b.dataset.goal; }; });
   main.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { location.hash = '#/q/' + encodeURIComponent(b.dataset.q) + '?back=note'; }; });
   document.getElementById('reset').onclick = function () {
     var snap = snapshot();
-    state = emptyState(); save(); location.hash = '#/';
-    toast('すべて消しました', snap);
+    state = emptyState(); closeVault(); save(); location.replace('#/');
+    toast('すべて消しました', undoSnap(snap));
   };
   if (focusShelf) { var el = document.getElementById('shelf-' + focusShelf); if (el) { el.scrollIntoView(); el.focus({ preventScroll: true }); } }
 }
 
-// 見本（架空の人物の例）
+// ───────── 備え ─────────
+function viewVault() {
+  setTabs('vault');
+  var html = '<h1>備え</h1>' +
+    '<section class="card" aria-labelledby="vh"><h3 id="vh" style="margin-top:0">安心ボックス</h3>' +
+    '<p class="sub">スマホやパソコンを開ける番号、大事なパスワードをしまう場所です。</p>' +
+    '<p class="caution">試作です。本物のパスワードは入れないでください。</p>';
+  if (!state.vault) {
+    html += '<label class="field">合言葉<input type="password" id="vpass" autocomplete="new-password" maxlength="100"></label>' +
+      '<label class="field">もう一度<input type="password" id="vpass2" autocomplete="new-password" maxlength="100"></label>' +
+      '<p class="hint">8文字以上。合言葉を忘れると、中身は誰も開けられません。</p>' +
+      '<p id="vmsg" class="err" role="alert"></p>' +
+      '<button type="button" class="btn btn-wide" id="vcreate">作る</button>';
+  } else if (!vault.items) {
+    html += '<label class="field">合言葉<input type="password" id="vpass" autocomplete="current-password" maxlength="100"></label>' +
+      '<p id="vmsg" class="err" role="alert"></p>' +
+      '<button type="button" class="btn btn-wide" id="vopen">開ける</button>';
+  } else {
+    html += '<div class="vitems">' + (vault.items.length ? vault.items.map(function (it) {
+      return '<div class="vitem"><span class="grow"><b>' + esc(it.name) + '</b><span class="sub">' + esc(it.kind) + (it.login ? '・' + esc(it.login) : '') + '</span>' +
+        '<span class="secret" data-secret="' + it.id + '">••••••</span>' + (it.note ? '<span class="sub">' + esc(it.note) + '</span>' : '') + '</span>' +
+        '<button type="button" class="show" data-show="' + it.id + '" aria-pressed="false">見る</button>' +
+        '<button type="button" class="icon-btn" data-vdel="' + it.id + '" aria-label="「' + esc(it.name) + '」を消す">' + svg('trash') + '</button></div>';
+    }).join('') : '<p class="sub">まだ何も入っていません。</p>') + '</div>' +
+      '<div id="vform" class="hidden">' +
+      '<div class="chips" role="radiogroup" aria-label="種類">' + VAULT_KINDS.map(function (k, i) {
+        return '<button type="button" class="chip" role="radio" aria-checked="' + (i === 0) + '" data-vkind="' + k + '">' + k + '</button>';
+      }).join('') + '</div>' +
+      '<label class="field">名前<input type="text" id="vname" placeholder="例：iPhone、Gmail" maxlength="60"></label>' +
+      '<label class="field">ID（なくてもよい）<input type="text" id="vlogin" autocomplete="off" maxlength="100"></label>' +
+      '<label class="field">番号・パスワード<input type="text" id="vsecret" autocomplete="off" spellcheck="false" maxlength="200"></label>' +
+      '<label class="field">渡し方の希望（なくてもよい）<input type="text" id="vnote" placeholder="例：写真は長女に残してほしい" maxlength="200"></label>' +
+      '<p id="vmsg" class="err" role="alert"></p>' +
+      '<button type="button" class="btn btn-wide" id="vsave">しまう</button></div>' +
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn btn-2" id="vadd">' + svg('plus') + '足す</button>' +
+      '<button type="button" class="btn btn-text" id="vclose">閉じる</button></div>';
+  }
+  html += '</section>';
+
+  html += '<section class="card" style="margin-top:16px" aria-labelledby="th"><h3 id="th" style="margin-top:0">信頼できる人</h3>' +
+    '<p class="sub">いざというとき、安心ボックスを開けて連絡をしてくれる人です。</p>' +
+    '<div class="people">' + state.trusted.map(function (p) {
+      return '<div class="vitem"><span class="grow"><b>' + esc(p.name) + (p.relation ? '（' + esc(p.relation) + '）' : '') + '</b>' +
+        (p.how ? '<span class="sub">' + esc(p.how) + '</span>' : '') + '</span>' +
+        '<button type="button" class="icon-btn" data-tdel="' + p.id + '" aria-label="「' + esc(p.name) + '」を消す">' + svg('trash') + '</button></div>';
+    }).join('') + '</div>' +
+    '<label class="field">名前<input type="text" id="tname" placeholder="例：長女　花子" maxlength="60"></label>' +
+    '<label class="field">続柄（なくてもよい）<input type="text" id="trel" placeholder="例：長女" maxlength="30"></label>' +
+    '<label class="field">連絡のしかた（なくてもよい）<input type="text" id="thow" placeholder="例：メール、電話" maxlength="100"></label>' +
+    '<p id="tmsg" class="err" role="alert"></p>' +
+    '<button type="button" class="btn btn-2 btn-wide" id="tadd">' + svg('plus') + '信頼できる人を足す</button></section>';
+
+  html += '<section class="card" style="margin-top:16px" aria-labelledby="sh"><h3 id="sh" style="margin-top:0">届く仕組み</h3>' +
+    '<span class="badge">見本・まだ動きません</span>' +
+    '<p style="margin-top:12px;font-weight:600">記録のない日が続いたら</p>' +
+    '<div class="chips" role="radiogroup" aria-label="記録のない日数">' + [30, 60, 90].map(function (d) {
+      return '<button type="button" class="chip" role="radio" aria-checked="' + (state.signalDays === d) + '" data-days="' + d + '">' + d + '日</button>';
+    }).join('') + '</div>' +
+    '<ol class="flow"><li>あなたに「お元気ですか」と確認が届く</li><li>返事がなければ、信頼できる人に知らせが届く</li><li>信頼できる人が、手元の鍵と合わせて安心ボックスを開ける</li></ol>' +
+    '<p class="sub">最後の記録：' + (state.lastActive ? md(state.lastActive) : 'まだありません') + '。目標や答えを書くことが、元気のしるしになります。</p></section>';
+  main.innerHTML = html;
+  bindVault();
+}
+
+function bindVault() {
+  var vmsg = document.getElementById('vmsg');
+  var create = document.getElementById('vcreate');
+  if (create) create.onclick = function () {
+    if (vault.busy) return;
+    var p1 = document.getElementById('vpass').value, p2 = document.getElementById('vpass2').value;
+    if (p1.length < 8) { vmsg.textContent = '合言葉は8文字以上にしてください。'; return; }
+    if (p1 !== p2) { vmsg.textContent = '2つの合言葉が違います。'; return; }
+    vault.busy = true; create.disabled = true;
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    deriveKey(p1, salt).then(function (key) {
+      return sealVault([], key, b64(salt)).then(function (ok) {
+        vault.busy = false;
+        if (!ok) { create.disabled = false; return; }
+        vault.key = key; vault.items = [];
+        render(); toast('安心ボックスを作りました');
+      });
+    });
+  };
+  var open = document.getElementById('vopen');
+  if (open) {
+    var doOpen = function () {
+      if (vault.busy) return;
+      var p = document.getElementById('vpass').value;
+      if (!p) { vmsg.textContent = '合言葉を入れてください。'; return; }
+      vault.busy = true; open.disabled = true; vmsg.textContent = '';
+      openVault(p).then(function (ok) {
+        vault.busy = false;
+        if (!ok) { open.disabled = false; vmsg.textContent = '合言葉が違います。'; document.getElementById('vpass').select(); return; }
+        render();
+      });
+    };
+    open.onclick = doOpen;
+    document.getElementById('vpass').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) doOpen(); };
+  }
+  var close = document.getElementById('vclose');
+  if (close) close.onclick = function () { closeVault(); render(); focusSel('#vpass'); };
+  var addBtn = document.getElementById('vadd');
+  if (addBtn) addBtn.onclick = function () { document.getElementById('vform').classList.remove('hidden'); addBtn.classList.add('hidden'); focusSel('#vname'); };
+  var vkind = VAULT_KINDS[0];
+  main.querySelectorAll('[data-vkind]').forEach(function (b) {
+    b.onclick = function () { vkind = b.dataset.vkind; main.querySelectorAll('[data-vkind]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); };
+  });
+  var vsave = document.getElementById('vsave');
+  if (vsave) vsave.onclick = function () {
+    if (vault.busy) return;
+    var name = document.getElementById('vname').value.trim(), secret = document.getElementById('vsecret').value;
+    if (!name || !secret) { vmsg.textContent = '名前と、番号・パスワードを入れてください。'; return; }
+    var item = { id: uid(), kind: vkind, name: name, login: document.getElementById('vlogin').value.trim(), secret: secret, note: document.getElementById('vnote').value.trim() };
+    var next = vault.items.concat([item]);
+    vault.busy = true; vsave.disabled = true;
+    sealVault(next, vault.key, state.vault.salt).then(function (ok) {
+      vault.busy = false;
+      if (!ok) { vsave.disabled = false; vmsg.textContent = '保存できませんでした。入れた内容は残っています。'; return; }
+      vault.items = next; render(); toast('しまいました');
+    });
+  };
+  main.querySelectorAll('[data-show]').forEach(function (b) {
+    b.onclick = function () {
+      var it = vault.items.filter(function (x) { return x.id === b.dataset.show; })[0];
+      var el = main.querySelector('[data-secret="' + it.id + '"]'), on = b.getAttribute('aria-pressed') !== 'true';
+      el.textContent = on ? it.secret : '••••••';
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '隠す' : '見る';
+    };
+  });
+  main.querySelectorAll('[data-vdel]').forEach(function (b) {
+    b.onclick = function () {
+      if (vault.busy) return;
+      var before = vault.items, next = before.filter(function (x) { return x.id !== b.dataset.vdel; });
+      var removed = before.filter(function (x) { return x.id === b.dataset.vdel; })[0];
+      vault.busy = true;
+      sealVault(next, vault.key, state.vault.salt).then(function (ok) {
+        vault.busy = false;
+        if (!ok) return;
+        vault.items = next; render();
+        toast('「' + removed.name + '」を消しました', function () {
+          if (!vault.key) return false;
+          return sealVault(before, vault.key, state.vault.salt).then(function (ok2) { if (ok2) { vault.items = before; render(); } return ok2; });
+        });
+      });
+    };
+  });
+
+  document.getElementById('tadd').onclick = function () {
+    var name = document.getElementById('tname').value.trim();
+    if (!name) { document.getElementById('tmsg').textContent = '名前を入れてください。'; focusSel('#tname'); return; }
+    var p = { id: uid(), name: name, relation: document.getElementById('trel').value.trim(), how: document.getElementById('thow').value.trim() };
+    state.trusted.push(p);
+    if (!save()) { state.trusted.pop(); return; }
+    render(); toast(name + 'さんを足しました');
+  };
+  main.querySelectorAll('[data-tdel]').forEach(function (b) {
+    b.onclick = function () {
+      var snapT = state.trusted.slice(), p = state.trusted.filter(function (x) { return x.id === b.dataset.tdel; })[0];
+      state.trusted = state.trusted.filter(function (x) { return x !== p; }); save(); render();
+      toast(p.name + 'さんを消しました', function () { state.trusted = snapT; save(); render(); });
+    };
+  });
+  main.querySelectorAll('[data-days]').forEach(function (b) {
+    b.onclick = function () { state.signalDays = Number(b.dataset.days); save(); main.querySelectorAll('[data-days]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); };
+  });
+}
+
+// 見本（架空の例）
 function loadSample() {
-  var a = { id: uid(), kind: 'place', title: '北海道で流氷を見る', doneAt: '', steps: [] };
-  a.steps = KINDS.place.steps.map(function (t, i) { return { id: uid(), text: t, done: i < 2 }; });
-  var b = { id: uid(), kind: 'leave', title: '母の味のレシピをまとめる', doneAt: '', steps: [] };
-  b.steps = KINDS.leave.steps.map(function (t, i) { return { id: uid(), text: t, done: i < 1 }; });
-  var c = { id: uid(), kind: 'person', title: '中学の恩師に会いに行く', doneAt: '2026年10月3日', steps: [] };
-  c.steps = KINDS.person.steps.map(function (t) { return { id: uid(), text: t, done: true }; });
+  function goal(kind, title, created, doneSteps, doneAt) {
+    var g = { id: uid(), kind: kind, title: title, createdAt: daysAgo(created), doneAt: doneAt ? daysAgo(doneAt) : '', steps: [] };
+    g.steps = KINDS[kind].steps.map(function (t, i) {
+      var d = i < doneSteps;
+      return { id: uid(), text: t, done: d, doneAt: d ? daysAgo(Math.max(created - 6 * (i + 1), doneAt || 0)) : '' };
+    });
+    return g;
+  }
+  var a = goal('place', '北海道で流氷を見る', 40, 2, 0);
+  var b = goal('leave', '母の味のレシピをまとめる', 20, 1, 0);
+  var c = goal('person', '中学の恩師に会いに行く', 75, 3, 30);
   state.goals = [a, b, c];
   state.answers = {};
   state.answers['place.with@' + a.id] = { value: '妻、長女' };
   state.answers['leave.to@' + b.id] = { value: '孫の陽太' };
-  state.answers['person.tell@' + c.id] = { value: '知らせてほしい' };
+  state.answers['person.tell@' + c.id] = { value: '届けたい' };
   state.answers['any.card'] = { value: '台所の引き出しの上の段' };
+  touch();
   save(); render();
   toast('見本を入れました（架空の例です）');
 }
 
-function focusSel(sel) { var el = main.querySelector(sel); if (el) el.focus(); }
-
 // ───────── 画面の切り替え ─────────
-function render() {
+function route() {
   var hash = location.hash.replace(/^#\/?/, '');
-  var parts = hash.split('?'), path = parts[0].split('/'), qs = parts[1] || '';
-  var backTo = (qs.match(/back=(\w+)/) || [])[1];
-  if (path[0] === 'add') viewAdd();
-  else if (path[0] === 'goal') viewGoal(path[1]);
-  else if (path[0] === 'q') viewQuestion(path[1] ? decodeURIComponent(path[1]) : '', backTo);
-  else if (path[0] === 'note') viewNote(path[1]);
+  var parts = hash.split('?');
+  return { path: parts[0].split('/'), back: ((parts[1] || '').match(/back=(\w+)/) || [])[1] };
+}
+function render() {
+  var r = route(), p = r.path;
+  if (p[0] !== 'vault') closeVault();   // 備えの画面を離れたら、安心ボックスは閉じる
+  if (p[0] === 'add') viewAdd();
+  else if (p[0] === 'goal') viewGoal(p[1]);
+  else if (p[0] === 'q') viewQuestion(p[1] ? decodeURIComponent(p[1]) : '', r.back);
+  else if (p[0] === 'note') viewNote(p[1]);
+  else if (p[0] === 'vault') viewVault();
   else viewHome();
 }
-var lastHash = null;
 window.addEventListener('hashchange', function () {
   render();
-  if (location.hash !== lastHash) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
-  lastHash = location.hash;
+  window.scrollTo(0, 0);
+  if (!main.contains(document.activeElement)) main.focus({ preventScroll: true });
 });
 // 別のタブで変わったら、入力中でなければ読み直す
 window.addEventListener('storage', function (e) {
   if (e.key !== KEY) return;
   var a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
-  state = load(); render();
+  state = load(); closeVault(); render();
 });
 render();
-lastHash = location.hash;
 </script>
 </body>
 </html>
