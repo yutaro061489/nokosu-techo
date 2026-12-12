@@ -21,6 +21,11 @@ export function demoState() {
       'family.first': 'p1',
       'family.notify': 'close',
       'family.addressbook': ['nengajo', 'phone'],
+      'family.communities': [
+        { id: 'c1', name: '書道教室の仲間', keyPeople: '佐藤 文子さん', contact: '0263-00-0001', funeral: 'invite', future: 'keep' },
+        { id: 'c2', name: '山歩きの会', keyPeople: '小林さん、中村さん', contact: 'LINE のグループ「山歩き」', funeral: 'notify', future: 'keep' },
+        { id: 'c3', name: '高校の同級生', keyPeople: '井上さん', contact: '年賀状の束', funeral: 'notify', future: 'rethink' },
+      ],
       'money.banks': [
         { id: 'b1', bank: 'ひまわり銀行', branch: '駅前支店', kind: 'both', memo: '年金の振込先' },
         { id: 'b2', bank: 'ゆうちょ銀行', branch: '', kind: 'ordinary' },
@@ -35,12 +40,15 @@ export function demoState() {
       'medical.proxy': 'p1',
       'medical.carePlace': 'home',
       'funeral.style': 'family',
+      'funeral.face': 'family',
+      'funeral.music': '「ふるさと」（唱歌）',
       'funeral.religion': 'buddhism',
       'funeral.mutual': 'yes',
       'funeral.photo': '2019年 上高地の旅行の写真',
       'funeral.grave': 'family',
       'will.exists': 'planning',
       'words.thanks': '美紀、健一へ。いつも気にかけてくれてありがとう。二人がいてくれて、本当にしあわせでした。',
+      'words.friends': '書道教室と山歩きの会のみなさん。一緒に過ごした時間が、わたしの宝物です。',
     },
     skipped: {},
     disclosure: {

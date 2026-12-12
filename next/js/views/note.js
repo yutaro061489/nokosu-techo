@@ -1,7 +1,36 @@
 import { h, append, icon, tileIcon } from '../dom.js';
 import { pageHead, renderQuestion, statusTag, pageHero } from '../components.js';
-import { categoryProgress, isAnswered } from '../logic.js';
-import { CATEGORIES, questionsOf, PEOPLE_QUESTION_ID } from '../questions.js';
+import { isAnswered } from '../logic.js';
+import { CATEGORIES, NOTE_SETS, questionsOf, questionById, PEOPLE_QUESTION_ID } from '../questions.js';
+
+/**
+ * カテゴリ、または「まずはここから」のような質問のまとまりを、同じ形で扱う。
+ * まとまりの質問はカテゴリをまたぐが、見せる相手の設定は元のカテゴリのまま。
+ */
+function resolveSet(id) {
+  const i = CATEGORIES.findIndex((c) => c.id === id);
+  if (i >= 0) {
+    const c = CATEGORIES[i];
+    const next = CATEGORIES[i + 1];
+    const prev = CATEGORIES[i - 1];
+    return {
+      id: c.id, name: c.name, lead: c.lead, qs: questionsOf(c.id), back: { href: '#/note', text: '手帖の目次へ戻る', label: '手帖' },
+      prev: prev ? { href: `#/note/${prev.id}`, name: prev.name } : null,
+      next: next ? { href: `#/note/${next.id}`, name: next.name, step: `#/note/${next.id}/1` } : null,
+      end: { href: '#/disclosure', text: '見せ方を決める' },
+    };
+  }
+  const s = NOTE_SETS.find((x) => x.id === id);
+  if (!s) return null;
+  return {
+    id: s.id, name: s.name, lead: s.lead, qs: s.ids.map(questionById).filter(Boolean), back: { href: '#/sonae', text: '備えへ戻る', label: '備え' },
+    prev: null, next: null, end: { href: '#/note', text: 'くわしく書く' },
+  };
+}
+const progressOf = (set, answers) => {
+  const answered = set.qs.filter((q) => isAnswered(q, answers[q.id])).length;
+  return { answered, total: set.qs.length };
+};
 
 function modeSwitch(catId, current) {
   return h('nav', { class: 'mode-switch', 'aria-label': '表示のしかた' },
@@ -18,7 +47,7 @@ export const CATEGORY_ICONS = {
 
 /** #/note ：カテゴリの一覧 */
 export function renderNoteIndex(main, ctx) {
-  const progress = categoryProgress(ctx.store.state.answers);
+  const progress = CATEGORIES.map((c) => progressOf(resolveSet(c.id), ctx.store.state.answers));
   append(main,
     h('p', { class: 'crumb' }, h('a', { href: '#/sonae', text: '備えへ戻る', dataset: { back: '備え' } })),
     pageHero({ img: 'note' }, '手帖', null),
@@ -39,18 +68,15 @@ export function renderNoteIndex(main, ctx) {
 
 /** #/note/:cat ：カテゴリの設問を一覧で */
 export function renderNoteList(main, ctx, catId) {
-  const idx = CATEGORIES.findIndex((c) => c.id === catId);
-  if (idx < 0) return ctx.notFound();
-  const cat = CATEGORIES[idx];
-  const qs = questionsOf(catId);
+  const cat = resolveSet(catId);
+  if (!cat) return ctx.notFound();
+  const { qs, prev, next } = cat;
   const progressText = h('p', { class: 'cat-progress', 'aria-live': 'polite' });
   const refresh = () => {
-    const p = categoryProgress(ctx.store.state.answers)[idx];
+    const p = progressOf(cat, ctx.store.state.answers);
     progressText.textContent = `${p.answered}／${p.total}問`;
   };
   refresh();
-  const prev = CATEGORIES[idx - 1];
-  const next = CATEGORIES[idx + 1];
   const opts = { mode: 'list', onChange: refresh };
   const list = h('div', { class: 'q-list' }, qs.map((q) => renderQuestion(q, ctx, opts)));
   // 同じ画面で人を登録・編集したら、人を選ぶ設問（最初に連絡してほしい人など）の選択肢もそろえる
@@ -76,23 +102,22 @@ export function renderNoteList(main, ctx, catId) {
     });
   }
   append(main, 
-    h('p', { class: 'crumb' }, h('a', { href: '#/note', text: '手帖の目次へ戻る', dataset: { back: '手帖' } })),
+    h('p', { class: 'crumb' }, h('a', { href: cat.back.href, text: cat.back.text, dataset: { back: cat.back.label } })),
     pageHead(cat.name, cat.lead, progressText, modeSwitch(catId, 'list')),
     list,
     h('nav', { class: 'pager', 'aria-label': 'カテゴリの移動' },
-      prev ? h('a', { class: 'btn btn-quiet pager-prev', href: `#/note/${prev.id}`, text: `‹ ${prev.name}`, 'aria-label': `前のカテゴリ：${prev.name}` }) : h('span'),
-      next ? h('a', { class: 'btn btn-secondary pager-next', href: `#/note/${next.id}`, text: `${next.name} ›`, 'aria-label': `次のカテゴリ：${next.name}` })
-        : h('a', { class: 'btn btn-secondary pager-next', href: '#/disclosure', text: '見せ方を決める' })),
+      prev ? h('a', { class: 'btn btn-quiet pager-prev', href: prev.href, text: `‹ ${prev.name}`, 'aria-label': `前のカテゴリ：${prev.name}` }) : h('span'),
+      next ? h('a', { class: 'btn btn-secondary pager-next', href: next.href, text: `${next.name} ›`, 'aria-label': `次のカテゴリ：${next.name}` })
+        : h('a', { class: 'btn btn-secondary pager-next', href: cat.end.href, text: cat.end.text })),
   );
 }
 
 /** #/note/:cat/:n ：1画面1問 */
 export function renderNoteStep(main, ctx, catId, n) {
-  const idx = CATEGORIES.findIndex((c) => c.id === catId);
-  if (idx < 0) return ctx.notFound();
-  const cat = CATEGORIES[idx];
-  const qs = questionsOf(catId);
-  const nextCat = CATEGORIES[idx + 1];
+  const cat = resolveSet(catId);
+  if (!cat) return ctx.notFound();
+  const { qs } = cat;
+  const nextCat = cat.next;
 
   if (n === 'done') {
     append(main, 
@@ -100,7 +125,8 @@ export function renderNoteStep(main, ctx, catId, n) {
         h('h1', { class: 'page-title', id: 'page-title', tabindex: '-1', text: `「${cat.name}」ひと区切り` }),
         h('ul', { class: 'step-summary' }, qs.map((q) => h('li', null, statusTag(q, ctx.store.state), h('span', { text: q.title })))),
         h('div', { class: 'stack-actions' },
-          nextCat ? h('a', { class: 'btn btn-primary', href: `#/note/${nextCat.id}/1`, text: `次は「${nextCat.name}」` }) : null,
+          nextCat ? h('a', { class: 'btn btn-primary', href: nextCat.step, text: `次は「${nextCat.name}」` })
+            : h('a', { class: 'btn btn-primary', href: cat.end.href, text: cat.end.text }),
           h('a', { class: 'btn btn-secondary', href: `#/note/${catId}`, text: '見直す' }),
           h('a', { class: 'btn btn-quiet', href: '#/sonae', text: '備え' }))));
     return;

@@ -1441,3 +1441,6 @@ body.is-locked .skip-link { display: none; }
 .vault-add-form { display: grid; gap: 14px; margin: 0 0 14px; padding: 16px; background: var(--cell); border-radius: var(--r-group); }
 .vault-actions { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }
+/* 目標の例：押すと欄に入る */
+.goal-ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+.goal-idea { white-space: normal; text-align: left; font-weight: 600; }

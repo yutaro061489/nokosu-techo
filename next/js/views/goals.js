@@ -102,12 +102,21 @@ export function renderGoalNew(main, ctx, kindId) {
     class: 'input', id: titleId, type: 'text', maxlength: GOAL_TITLE_MAX, placeholder: kindOf(kind).example, autocomplete: 'off',
     oninput: () => { warn.textContent = ''; },
   });
+  // 何を書けばいいか迷う人のために、例を出す（押すと欄に入る。あとで直せる）
+  const ideas = h('div', { class: 'goal-ideas' });
+  const showIdeas = () => {
+    ideas.replaceChildren(...kindOf(kind).ideas.map((t) => h('button', {
+      type: 'button', class: 'btn btn-quiet btn-small goal-idea', text: t,
+      onclick: () => { input.value = t; warn.textContent = ''; input.focus(); announce(`「${t}」を入れました`); },
+    })));
+  };
+  showIdeas();
   const name = 'goal-kind';
   const kinds = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': '種類' },
     GOAL_KINDS.map((k) => h('label', { class: 'choice' },
       h('input', {
         type: 'radio', name, value: k.id, checked: k.id === kind,
-        onchange: () => { kind = k.id; input.placeholder = k.example; },
+        onchange: () => { kind = k.id; input.placeholder = k.example; showIdeas(); },
       }),
       h('span', { class: 'choice-label', text: k.name }))));
 
@@ -132,9 +141,11 @@ export function renderGoalNew(main, ctx, kindId) {
   append(main,
     h('nav', { class: 'crumb' }, h('a', { href: '#/home', text: 'これから' })),
     pageHead('目標を書く'),
-    h('section', { class: 'group' }, h('h2', { class: 'group-header', text: '種類' }), kinds),
+    h('section', { class: 'group' }, h('h2', { class: 'goal-group-title', text: '種類' }), kinds),
     h('div', { class: 'field goal-field' },
       h('label', { class: 'field-label', for: titleId, text: '目標' }), input, warn),
+    h('section', { class: 'group', 'aria-labelledby': 'ideas-title' },
+      h('h2', { class: 'goal-group-title', id: 'ideas-title', text: '例から選ぶ' }), ideas),
     h('button', { type: 'button', class: 'btn btn-primary btn-block', text: '決める', onclick: create }));
 }
 

@@ -115,10 +115,14 @@ export function normalizeState(raw) {
 
 // ───────── これからの目標 ─────────
 export const GOAL_KINDS = [
-  { id: 'place', name: '行きたい場所', example: '例：北海道で流氷を見る', steps: ['行く時期を決める', '一緒に行く人に声をかける', '宿を探す'] },
-  { id: 'person', name: '会いたい人', example: '例：中学の恩師に会いに行く', steps: ['連絡先を探す', '手紙か電話で連絡する', '会う日を決める'] },
-  { id: 'try', name: 'やってみたいこと', example: '例：ピアノで1曲ひけるようになる', steps: ['始める日を決める', '道具をそろえる', '最初の1回をやる'] },
-  { id: 'keep', name: '続けたいこと', example: '例：毎朝の散歩', steps: ['続ける曜日を決める', '1週間続ける', '1か月続ける'] },
+  { id: 'place', name: '行きたい場所', example: '例：北海道で流氷を見る', steps: ['行く時期を決める', '一緒に行く人に声をかける', '宿を探す'],
+    ideas: ['南米のチリを旅する', 'オーロラを見る', '生まれた町をもう一度歩く', '四国のお遍路を回る', '世界遺産を1つ見に行く'] },
+  { id: 'person', name: '会いたい人', example: '例：中学の恩師に会いに行く', steps: ['連絡先を探す', '手紙か電話で連絡する', '会う日を決める'],
+    ideas: ['中学の恩師に会う', '昔の仲間と同窓会をする', '遠くに住む親戚をたずねる', 'お世話になった人にお礼を言う', '家族みんなで写真を撮る'] },
+  { id: 'try', name: 'やってみたいこと', example: '例：ピアノで1曲ひけるようになる', steps: ['始める日を決める', '道具をそろえる', '最初の1回をやる'],
+    ideas: ['ピアノで1曲ひけるようになる', '自分史を書く', '富士山に登る', '英語で旅の会話をする', '絵を習う'] },
+  { id: 'keep', name: '続けたいこと', example: '例：毎朝の散歩', steps: ['続ける曜日を決める', '1週間続ける', '1か月続ける'],
+    ideas: ['毎朝の散歩', 'スキーを続ける', '月に1回、仲間と山に登る', '家庭菜園', '日記を書く'] },
 ];
 export const GOAL_TITLE_MAX = 60;
 const clip = (v, n) => Array.from(str(v).trim()).slice(0, n).join('');
@@ -592,6 +596,7 @@ export function warekiYear(key) {
 // ────────────────────────────────
 
 export const NAVI_GROUPS = [
+  { id: 'first', label: '仲間に知らせる' }, // 期限はない。本人が書いた「仲間の集まり」から作る
   { id: 'd7', label: '7日以内' },
   { id: 'd14', label: '14日以内' },
   { id: 'mine', label: '手帖に書かれた口座・保険など（早めに）' },
@@ -641,6 +646,17 @@ export function autoNaviTasks(state) {
   const a = state.answers;
   const rows = (id) => (Array.isArray(a[id]) ? a[id] : []);
   const out = [];
+  // 仲間の集まり：中心の人に知らせてもらう（「知らせなくてよい」を選んだ集まりは出さない）
+  for (const r of rows('family.communities')) {
+    if (!str(r.name).trim() || r.funeral === 'none') continue;
+    const who = str(r.keyPeople).trim();
+    const wish = { invite: '本人の希望：葬儀に来てほしい', notify: '本人の希望：知らせてほしい' }[r.funeral] || '';
+    out.push({
+      id: `auto:community:${r.id}`, group: 'first', title: `${r.name}${who ? `の${who}` : ''}に知らせる`, where: r.name,
+      detail: [wish, str(r.contact).trim() ? `連絡先：${r.contact}` : ''].filter(Boolean).join('。'),
+      source: '手帖：仲間の集まり',
+    });
+  }
   for (const r of rows('money.banks')) {
     if (!str(r.bank).trim()) continue;
     const kind = { ordinary: '普通預金', time: '定期預金', both: '普通と定期' }[r.kind];

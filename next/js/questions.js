@@ -22,7 +22,7 @@ export const CATEGORIES = [
   { id: 'funeral', name: '葬儀・お墓', lead: '' },
   { id: 'will', name: '相続・遺言', lead: '遺言書の有無と場所だけ。分け方は遺言書に。' },
   { id: 'pet', name: 'ペット', lead: '' },
-  { id: 'words', name: '家族へのことば', lead: '' },
+  { id: 'words', name: '伝えたいことば', lead: '' },
 ];
 
 /** 開示設定の対象（手帖のカテゴリ ＋ デジタル遺品） */
@@ -121,6 +121,19 @@ export const QUESTIONS = [
     title: '亡くなったことを知らせてほしい範囲',
     hint: '家族葬にしたい場合も、知らせる範囲を決めておくと家族が迷いません。',
     options: opts(['family', '家族・親族だけ'], ['close', '親しい友人まで'], ['nengajo', '年賀状をやりとりしている人まで'], ['leave', '家族に任せる']),
+  },
+  {
+    id: 'family.communities', cat: 'family', type: 'repeat',
+    title: '入っている仲間の集まりと、中心の人',
+    hint: 'スキー仲間、山登りの会、仕事の仲間、同級生など。全員でなく、仲間に知らせてくれる人を2〜3人書けば十分です。',
+    itemLabel: '集まり',
+    fields: [
+      { key: 'name', label: '集まりの名前', type: 'text', placeholder: '例：スキー仲間、同級生' },
+      { key: 'keyPeople', label: '中心の人（2〜3人）', type: 'text', placeholder: '例：〇〇さん、△△さん' },
+      { key: 'contact', label: '連絡先', type: 'text', placeholder: '例：電話番号、LINE のグループ名' },
+      { key: 'funeral', label: 'もしものとき', type: 'select', options: opts(['invite', '葬儀に来てほしい'], ['notify', '知らせてほしい'], ['none', '知らせなくてよい']) },
+      { key: 'future', label: 'これから', type: 'select', options: opts(['keep', 'これからも大切にしたい'], ['rethink', '見直したい']) },
+    ],
   },
   {
     id: 'family.addressbook', cat: 'family', type: 'check',
@@ -278,6 +291,23 @@ export const QUESTIONS = [
     options: opts(['general', '一般葬（広く知らせる）'], ['family', '家族葬（身内と親しい人だけ）'], ['oneday', '一日葬（通夜をしない）'], ['direct', '火葬式・直葬（式をしない）'], ['leave', '家族に任せる']),
   },
   {
+    id: 'funeral.face', cat: 'funeral', type: 'radio',
+    title: 'お別れのとき、顔を見てもらってもよいですか',
+    hint: '決めておくと、家族が迷わずにすみます。',
+    options: opts(['ok', '見てもらってよい'], ['family', '家族だけにしてほしい'], ['no', '見せないでほしい'], ['leave', '家族に任せる']),
+  },
+  {
+    id: 'funeral.music', cat: 'funeral', type: 'text',
+    title: '葬儀で流してほしい曲',
+    hint: '曲名と歌っている人。CD やスマホのどこにあるかも書いておくと探せます。',
+    placeholder: '例：〇〇（歌：△△）',
+  },
+  {
+    id: 'funeral.flowers', cat: 'funeral', type: 'text',
+    title: '飾ってほしい花',
+    hint: '好きな花や色。「白い花だけ」のような書き方でも大丈夫です。',
+  },
+  {
     id: 'funeral.religion', cat: 'funeral', type: 'radio',
     title: '宗教・宗派',
     hint: '仏教なら宗派も書いておくと、お寺との相談がスムーズです。',
@@ -290,6 +320,15 @@ export const QUESTIONS = [
     fields: [
       { key: 'sect', label: '宗派', type: 'text' },
       { key: 'name', label: 'お寺・教会などの名前', type: 'text' },
+      { key: 'phone', label: '電話番号', type: 'tel', autocomplete: 'off' },
+    ],
+  },
+  {
+    id: 'funeral.company', cat: 'funeral', type: 'fields',
+    title: '頼みたい葬儀社',
+    hint: '決めている会社があれば。名前だけでも大丈夫です。',
+    fields: [
+      { key: 'name', label: '葬儀社の名前', type: 'text' },
       { key: 'phone', label: '電話番号', type: 'tel', autocomplete: 'off' },
     ],
   },
@@ -371,11 +410,16 @@ export const QUESTIONS = [
     options: opts(['yes', '入っている'], ['no', '入っていない'], ['none', 'ペットはいない']),
   },
 
-  // ───────── 9. 家族へのことば ─────────
+  // ───────── 9. 伝えたいことば ─────────
   {
     id: 'words.thanks', cat: 'words', type: 'textarea',
     title: '家族に伝えたい感謝',
     hint: '特定の人に宛てた手紙は「手紙」の画面で書けます。',
+  },
+  {
+    id: 'words.friends', cat: 'words', type: 'textarea',
+    title: '友人・仲間に伝えたいことば',
+    hint: '葬儀で読んでもらう、仲間に回してもらうなど。特定の人に宛てるなら「手紙」で書けます。',
   },
   {
     id: 'words.remember', cat: 'words', type: 'textarea',
@@ -386,6 +430,17 @@ export const QUESTIONS = [
     id: 'words.keepsakes', cat: 'words', type: 'textarea',
     title: '形見分けの希望',
     hint: '「時計は長男に」など。法的効力はないので、高価なものは遺言書に書いてください。',
+  },
+];
+
+/**
+ * レベル1「まずはここから」：葬儀のことと、伝えたいことばだけを先に書く（くわしい内容はカテゴリごとに）。
+ * 2026-12-11 の打ち合わせで決まった3段階のうちの1段目。3段目（法的に有効な遺言）は、まだない。
+ */
+export const NOTE_SETS = [
+  {
+    id: 'level1', name: '葬儀と、伝えたいことば', lead: '',
+    ids: ['family.communities', 'family.notify', 'funeral.style', 'funeral.face', 'funeral.music', 'words.friends', 'words.thanks'],
   },
 ];
 
