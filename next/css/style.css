@@ -1456,3 +1456,70 @@ body.is-locked .skip-link { display: none; }
 .will-sources ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .will-sources a { color: var(--tint-text); overflow-wrap: anywhere; }
 .will-checked { margin: 4px 4px 24px; line-height: 1.7; color: var(--label-2); }
+
+/* ── これから：次の一歩のカード（案1）と、本の表紙のような目標（案2）── 2026-12-12 */
+:root {
+  --deep: #0b5e49;            /* 次の一歩のカード。白い文字 7.6:1 */
+  --k-place: #dcebf4;  --k-place-t: #1d5a82;   /* 行きたい場所：海の青 */
+  --k-person: #fbe6d4; --k-person-t: #8f4300;  /* 会いたい人：夕方の橙 */
+  --k-try: #e2f0da;    --k-try-t: #36652a;     /* やってみたいこと：若草 */
+  --k-keep: #ebe5f3;   --k-keep-t: #56478a;    /* 続けたいこと：藤 */
+}
+.next-card { background: var(--deep); color: #fff; border-radius: var(--r-hero); padding: 20px 20px 18px; margin: 0 0 30px; }
+.next-label { margin: 0; font-weight: 600; opacity: 0.88; }
+.next-step { margin: 4px 0 4px; font-size: 1.7rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.next-goal { margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.next-goal a { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.next-goal-num { font-variant-numeric: tabular-nums; opacity: 0.9; }
+.next-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.next-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: var(--r-btn);
+  background: #fff; color: var(--deep); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.next-btn:has(.next-btn-mark) { padding-left: 12px; }
+.next-btn:active { transform: scale(var(--scale-press)); }
+.next-btn:focus-visible, .next-dot:focus-visible, .next-arrow:focus-visible, .next-goal a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.next-btn-mark { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--deep); display: grid; place-items: center; font-size: 0.95rem; }
+.next-dots { display: flex; align-items: center; }
+.next-dot { width: 32px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.next-dot::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.42); }
+.next-dot[aria-pressed="true"]::before { background: #fff; width: 11px; height: 11px; }
+.next-arrow { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.next-count { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
+
+.goal-shelf .goal-group-head { justify-content: space-between; }
+.goals-total { color: var(--label-2); font-variant-numeric: tabular-nums; }
+.cover-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 600px) { .cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cover { display: flex; flex-direction: column; gap: 8px; min-height: 11.5rem; height: 100%; padding: 16px 14px 14px 20px; border-radius: 6px 18px 18px 6px;
+  text-decoration: none; color: var(--label); background: var(--cell); position: relative; }
+/* 本の背：左のふちを少し濃く */
+.cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border-radius: 6px 0 0 6px; background: currentColor; opacity: 0.22; }
+.cover:active { transform: scale(var(--scale-press)); }
+.cover-kind { font-weight: 700; font-size: max(0.88rem, 15px); }
+.cover-title { font-size: 1.12rem; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.cover .goal-progress { margin-top: auto; }
+.cover .goal-progress-num, .cover .goal-progress-none { color: inherit; font-weight: 600; }
+.cover .pip { background: rgba(255, 255, 255, 0.85); }
+.cover .bar { background: rgba(255, 255, 255, 0.85); }
+.cover-place { background: var(--k-place); color: var(--k-place-t); }
+.cover-person { background: var(--k-person); color: var(--k-person-t); }
+.cover-try { background: var(--k-try); color: var(--k-try-t); }
+.cover-keep { background: var(--k-keep); color: var(--k-keep-t); }
+.cover-place .pip.is-on, .cover-place .bar-fill { background: var(--k-place-t); }
+.cover-person .pip.is-on, .cover-person .bar-fill { background: var(--k-person-t); }
+.cover-try .pip.is-on, .cover-try .bar-fill { background: var(--k-try-t); }
+.cover-keep .pip.is-on, .cover-keep .bar-fill { background: var(--k-keep-t); }
+.cover-new { align-items: center; justify-content: center; text-align: center; background: var(--bg); border: 2px dashed var(--sep); border-radius: 18px;
+  color: var(--tint-text); font-weight: 700; padding: 16px; }
+.cover-new::before { content: none; }
+.cover-new-plus { font-size: 1.6rem; line-height: 1; }
+/* 目標ごとの画面の進み具合も、その種類の表紙の色に */
+.goal-overall.cover-place, .goal-overall.cover-person, .goal-overall.cover-try, .goal-overall.cover-keep { color: inherit; }
+.goal-overall.cover-place .goal-overall-label, .goal-overall.cover-place .goal-overall-done { color: var(--k-place-t); }
+.goal-overall.cover-person .goal-overall-label, .goal-overall.cover-person .goal-overall-done { color: var(--k-person-t); }
+.goal-overall.cover-try .goal-overall-label, .goal-overall.cover-try .goal-overall-done { color: var(--k-try-t); }
+.goal-overall.cover-keep .goal-overall-label, .goal-overall.cover-keep .goal-overall-done { color: var(--k-keep-t); }
+.goal-overall[class*="cover-"] .goal-overall-total { color: var(--label-2); }
+@media (prefers-reduced-motion: reduce) { .next-btn:active, .cover:active { transform: none; } }
+.cover-empty .cover-kind { font-size: 1.12rem; font-weight: 800; }
+.cover-example { line-height: 1.5; color: var(--label-2); }
+.cover-write { margin-top: auto; font-weight: 700; }

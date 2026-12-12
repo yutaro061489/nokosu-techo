@@ -58,38 +58,117 @@ function undoBar(main, text, onUndo) {
 }
 
 // ───────── ホーム：これからの目標 ─────────
+// 上に「次の一歩」を大きく出し（案1）、目標は種類ごとの色の表紙で2列に並べる（案2の本の表紙）。2026-12-12 にユーザーが選んだ
+
+const KIND_ORDER = GOAL_KINDS.map((k) => k.id);
+const byKind = (goals) => goals.slice().sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+const goalHref = (g) => `#/goal/${encodeURIComponent(g.id)}`;
+const DOTS_MAX = 5;
+// 「次の一歩」でいま見ている目標（画面を描き直しても同じ目標のまま）
+let heroGoalId = null;
+
+/** 次の一歩のカード。「進めた」で印が付き、その目標の次の一歩（なければ次の目標）に移る */
+function nextCard(main, ctx, list) {
+  const { store } = ctx;
+  const card = (...body) => h('section', { class: 'next-card', 'aria-labelledby': 'next-label' },
+    h('p', { class: 'next-label', id: 'next-label', text: '次の一歩' }), ...body);
+
+  if (!list.length) {
+    return card(
+      h('p', { class: 'next-step', text: '目標を1つ書く' }),
+      h('div', { class: 'next-actions' },
+        h('a', { class: 'next-btn', id: 'next-write', href: '#/goal/new/place', text: '書く' })));
+  }
+  const pending = list.filter((g) => g.steps.some((st) => !st.done));
+  if (!pending.length) {
+    const g = list.find((x) => !x.steps.length) || list[0];
+    return card(
+      h('p', { class: 'next-step', text: '次の一歩を足す' }),
+      h('p', { class: 'next-goal' }, h('a', { href: goalHref(g), text: g.title })),
+      h('div', { class: 'next-actions' },
+        h('a', { class: 'next-btn', id: 'next-add', href: goalHref(g), text: '足す' })));
+  }
+
+  const g = pending.find((x) => x.id === heroGoalId) || pending[0];
+  heroGoalId = g.id;
+  const st = g.steps.find((x) => !x.done);
+  const p = goalProgress(g);
+  const setDone = (on) => store.update(() => {
+    const s2 = store.state.goals.find((x) => x.id === g.id)?.steps.find((x) => x.id === st.id);
+    if (s2) s2.done = on;
+  }, { immediate: true });
+
+  const doneBtn = h('button', {
+    type: 'button', class: 'next-btn', id: 'next-done', 'aria-label': `「${st.text}」を進めた`,
+    onclick: () => {
+      setDone(true);
+      ctx.rerender('#next-done, .next-btn');
+      announce(`「${st.text}」に印を付けました`);
+      undoBar(main, `「${st.text}」に印を付けました`, () => {
+        setDone(false);
+        heroGoalId = g.id;
+        ctx.rerender('#next-done');
+        announce('元に戻しました');
+      });
+    },
+  }, h('span', { class: 'next-btn-mark', 'aria-hidden': 'true', text: '✓' }), '進めた');
+
+  // ほかの目標の次の一歩へ（少ないときは点、多いときは前・次）
+  const show = (id) => { heroGoalId = id; ctx.rerender('.next-dot[aria-pressed="true"], .next-arrow'); };
+  const i = pending.indexOf(g);
+  let others = null;
+  if (pending.length > 1 && pending.length <= DOTS_MAX) {
+    others = h('div', { class: 'next-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' },
+      pending.map((x) => h('button', {
+        type: 'button', class: 'next-dot', 'aria-pressed': String(x.id === g.id), 'aria-label': x.title,
+        onclick: () => show(x.id),
+      })));
+  } else if (pending.length > DOTS_MAX) {
+    others = h('div', { class: 'next-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' },
+      h('button', { type: 'button', class: 'next-arrow', 'aria-label': '前の目標', text: '‹', onclick: () => show(pending[(i - 1 + pending.length) % pending.length].id) }),
+      h('span', { class: 'next-count', text: `${i + 1} / ${pending.length}` }),
+      h('button', { type: 'button', class: 'next-arrow', 'aria-label': '次の目標', text: '›', onclick: () => show(pending[(i + 1) % pending.length].id) }));
+  }
+
+  return card(
+    h('p', { class: 'next-step', text: st.text }),
+    h('p', { class: 'next-goal' },
+      h('a', { href: goalHref(g), text: g.title }),
+      h('span', { class: 'next-goal-num', 'aria-label': `${p.total}の一歩のうち${p.done}つ進めた`, text: pctText(p) })),
+    h('div', { class: 'next-actions' }, doneBtn, others));
+}
+
+/** 本の表紙のような目標のカード（種類ごとの色） */
+function cover(g) {
+  const k = kindOf(g.kind);
+  return h('li', null, h('a', { class: `cover cover-${k.id}`, href: goalHref(g) },
+    h('span', { class: 'cover-kind', text: k.name }),
+    h('span', { class: 'cover-title', text: g.title }),
+    progressLine(g)));
+}
+
 export function renderGoals(main, ctx) {
   const { store } = ctx;
-  const goals = store.state.goals;
-  const all = goalProgress(goals);
+  const list = byKind(store.state.goals);
+  const all = goalProgress(list);
 
-  const head = pageHead('これからの目標');
-
-  // 全体の進み具合（一歩があるときだけ）
-  const overall = all.total ? bigProgress(all, '進めた一歩') : null;
-
-  // 種類ごとのまとまり（行きたい場所・会いたい人・やってみたいこと・続けたいこと）
-  const sections = GOAL_KINDS.map((k) => {
-    const list = goals.filter((g) => g.kind === k.id);
-    const headId = `kind-${k.id}`;
-    return h('section', { class: 'group goal-group', 'aria-labelledby': headId },
+  append(main,
+    pageHead('これからの目標'),
+    nextCard(main, ctx, list),
+    h('section', { class: 'goal-shelf', 'aria-labelledby': 'goals-title' },
       h('div', { class: 'goal-group-head' },
-        h('h2', { class: 'goal-group-title', id: headId, text: k.name }),
-        list.length ? h('span', { class: 'goal-group-count', text: `${list.length}件` }) : null),
-      h('ul', { class: 'group-body list' },
-        list.map((g) => {
-          return h('li', null, h('a', { class: 'list-row goal-row', href: `#/goal/${encodeURIComponent(g.id)}` },
-            h('span', { class: 'list-row-text' },
-              h('span', { class: 'list-row-title goal-row-title', text: g.title }),
-              progressLine(g)),
-            h('span', { class: 'list-row-chevron', 'aria-hidden': 'true' }, icon('chevron'))));
-        }),
-        h('li', null, h('a', { class: 'list-row goal-add', href: `#/goal/new/${k.id}` },
-          h('span', { class: 'goal-add-plus', 'aria-hidden': 'true', text: '＋' }),
-          h('span', { class: 'list-row-title', text: list.length ? '足す' : `${k.name}を書く` })))));
-  });
-
-  append(main, head, overall, sections);
+        h('h2', { class: 'goal-group-title', id: 'goals-title', text: '目標' }),
+        all.total ? h('span', { class: 'goals-total', 'aria-label': `一歩 ${all.total}のうち${all.done}`, text: `一歩 ${pctText(all)}` }) : null),
+      h('ul', { class: 'cover-grid' },
+        list.length
+          ? [list.map(cover), h('li', null, h('a', { class: 'cover cover-new', href: '#/goal/new/place' },
+            h('span', { class: 'cover-new-plus', 'aria-hidden': 'true', text: '＋' }),
+            h('span', { text: '目標を書く' })))]
+          // まだ目標がないときは、4つの種類を例といっしょに見せる（何を書けばいいか迷わないように）
+          : GOAL_KINDS.map((k) => h('li', null, h('a', { class: `cover cover-${k.id} cover-empty`, href: `#/goal/new/${k.id}` },
+            h('span', { class: 'cover-kind', text: k.name }),
+            h('span', { class: 'cover-example', text: k.example }),
+            h('span', { class: 'cover-write', text: '＋ 書く' })))))));
 }
 
 // ───────── 目標を足す ─────────
@@ -184,7 +263,7 @@ export function renderGoal(main, ctx, id) {
     }),
     titleEdit);
 
-  const progress = p.total ? bigProgress(p, '進めた一歩', 'goal-overall-sm') : null;
+  const progress = p.total ? bigProgress(p, '進めた一歩', `goal-overall-sm cover-${k.id}`) : null;
 
   // 進めたい一歩
   const steps = h('div', { class: 'choices goal-steps' },
