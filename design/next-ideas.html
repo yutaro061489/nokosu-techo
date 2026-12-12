@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>ネクスト手帖　デザイン案</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+    --bg: #fff; --cell: #f3f5f4; --fill: #ebeeec; --sep: #dde2e0;
+    --label: #121715; --label-2: #56605c; --chev: #9aa39f; --ctl: #7d8783;
+    --tint: #0e9f7a; --tint-text: #087a5e; --btn: #2bcb9f; --btn-lip: #17a47e; --on-tint: #0b2a21; --wash: #e3f6ef;
+    --deep: #0b5e49;
+    --paper: #f6f3ec; --paper-line: #e4ded2;
+    /* 案2：種類ごとの、くすんだ色（面と文字） */
+    --k-place: #dcebf4; --k-place-t: #1d5a82;
+    --k-person: #fbe6d4; --k-person-t: #8f4300;
+    --k-try: #e2f0da; --k-try-t: #36652a;
+    --k-keep: #ebe5f3; --k-keep-t: #56478a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9ecea; color: var(--label); font: 17px/1.6 var(--font); }
+  .page { max-width: 1600px; margin: 0 auto; padding: 28px 20px 60px; }
+  .page > h1 { font-size: 1.8rem; margin: 0 0 6px; }
+  .page > p { margin: 0 0 24px; color: var(--label-2); max-width: 46em; }
+  .row { display: flex; gap: 28px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x mandatory; }
+  .opt { flex: none; width: 360px; scroll-snap-align: start; }
+  .opt > h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  .opt > .what { margin: 0 0 14px; color: var(--label-2); min-height: 3.2em; }
+  .notes { margin: 16px 2px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .notes li { padding-left: 1.4em; position: relative; }
+  .notes li::before { content: ""; position: absolute; left: 0.3em; top: 0.7em; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); }
+  .notes li.need::before { background: #c27a1a; }
+
+  /* スマホの枠 */
+  .phone { width: 360px; height: 760px; background: var(--bg); border-radius: 36px; overflow: hidden; position: relative;
+           box-shadow: 0 0 0 10px #1d2321, 0 18px 40px rgba(0,0,0,.25); margin: 10px; }
+  .screen { position: absolute; inset: 0 0 64px; overflow: hidden; padding: 18px 18px 24px; }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #fff; border-top: 0.5px solid var(--sep);
+          display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; text-align: center; font-size: 12px; color: #545e5a; }
+  .tabs span { display: grid; justify-items: center; gap: 2px; }
+  .tabs .on { color: var(--on-tint); font-weight: 700; }
+  .tabs .on svg { background: var(--wash); border-radius: 999px; padding: 2px 12px; width: 48px; }
+  .tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .title { font-size: 1.9rem; font-weight: 800; margin: 18px 0 14px; letter-spacing: 0.01em; }
+
+  /* 共通：細いバー・丸の印 */
+  .bar { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--tint); }
+  .pips { display: flex; gap: 5px; align-items: center; }
+  .pips b { width: 10px; height: 10px; border-radius: 50%; background: var(--fill); }
+  .pips b.d { background: var(--tint); }
+  .count { font-variant-numeric: tabular-nums; color: var(--label-2); }
+
+  /* ── 案1：次の一歩カード ── */
+  .next { background: var(--deep); color: #fff; border-radius: 26px; padding: 20px 20px 18px; }
+  .next .lab { font-size: 15px; opacity: .85; margin: 0; }
+  .next .step { font-size: 1.65rem; font-weight: 800; line-height: 1.3; margin: 4px 0 2px; }
+  .next .goal { margin: 0 0 16px; opacity: .9; }
+  .next .act { display: flex; align-items: center; justify-content: space-between; }
+  .next .done-btn { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--deep); font-weight: 800;
+                    border-radius: 999px; padding: 10px 22px 10px 12px; min-height: 50px; }
+  .next .done-btn .c { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--deep); display: grid; place-items: center; }
+  .next .dots { display: flex; gap: 6px; }
+  .next .dots b { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.4); }
+  .next .dots b.on { background: #fff; }
+  .o1-head { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 2px 10px; }
+  .o1-head h3 { font-size: 1.18rem; margin: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--cell); border-radius: 20px; padding: 14px 14px 12px; min-height: 132px; display: grid; align-content: space-between; gap: 8px; }
+  .tile .k { font-size: 15px; color: var(--tint-text); font-weight: 700; }
+  .tile .t { font-weight: 800; line-height: 1.4; }
+  .tile .p { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .tile.add { background: #fff; border: 2px dashed var(--sep); color: var(--tint-text); font-weight: 700; place-content: center; text-align: center; }
+
+  /* ── 案2：種類ごとの色の表紙 ── */
+  .o2-total { display: flex; align-items: center; gap: 12px; margin: 0 2px 18px; }
+  .o2-total .n { font-size: 1.5rem; font-weight: 800; }
+  .o2-total .bar { flex: 1; }
+  .o2-kind { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 8px; }
+  .o2-kind h3 { margin: 0; font-size: 1.12rem; }
+  .shelf { display: flex; gap: 10px; margin: 0 -18px 18px; padding: 0 18px; overflow: hidden; }
+  .cover { flex: none; width: 200px; height: 150px; border-radius: 20px; padding: 14px 16px; display: grid; align-content: space-between; }
+  .cover .t { font-size: 1.22rem; font-weight: 800; line-height: 1.35; }
+  .cover .p { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+  .cover .pips b { background: rgba(255,255,255,.75); }
+  .cover.place { background: var(--k-place); color: var(--k-place-t); } .cover.place .pips b.d { background: var(--k-place-t); }
+  .cover.person { background: var(--k-person); color: var(--k-person-t); } .cover.person .pips b.d { background: var(--k-person-t); }
+  .cover.try { background: var(--k-try); color: var(--k-try-t); } .cover.try .pips b.d { background: var(--k-try-t); }
+  .cover.keep { background: var(--k-keep); color: var(--k-keep-t); } .cover.keep .pips b.d { background: var(--k-keep-t); }
+  .cover.photo { background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55)), url(../app/img/photo-letters.jpg) center/cover; color: #fff; }
+  .cover.photo .pips b { background: rgba(255,255,255,.45); } .cover.photo .pips b.d { background: #fff; }
+  .cover.new { background: #fff; border: 2px dashed var(--sep); color: var(--tint-text); font-weight: 700; width: 110px; place-content: center; text-align: center; }
+
+  /* ── 案3：いつまでに（年表） ── */
+  .paper { background: var(--paper); }
+  .tl { position: relative; padding-left: 30px; }
+  .tl::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 0; width: 2px; background: var(--paper-line); }
+  .yr { position: relative; margin: 6px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  .yr::before { content: ""; position: absolute; left: -27px; top: 0.55em; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--tint); }
+  .yr .y { font-size: 1.7rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .yr .s { color: var(--label-2); }
+  .tcard { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+  .tcard .k { font-size: 15px; color: var(--tint-text); font-weight: 700; }
+  .tcard .t { font-weight: 800; font-size: 1.08rem; margin: 0 0 8px; }
+  .nums { display: flex; gap: 6px; align-items: center; }
+  .nums b { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ctl); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--label-2); }
+  .nums b.d { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .nums .nx { margin-left: 6px; font-size: 15px; color: var(--label-2); }
+
+  /* ── 備え：3つの段 ── */
+  .steps3 { position: relative; display: grid; gap: 14px; }
+  .lv { display: grid; grid-template-columns: 40px 1fr; gap: 12px; position: relative; }
+  .lv:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 44px; bottom: -14px; width: 2px; background: var(--sep); }
+  .lv .num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ctl); display: grid; place-items: center; font-weight: 800; color: var(--label-2); background: #fff; position: relative; z-index: 1; }
+  .lv .num.d { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .lv .num.now { border-color: var(--tint); color: var(--tint-text); }
+  .lv .card { background: var(--cell); border-radius: 20px; padding: 14px 16px; }
+  .lv .card h3 { margin: 0; font-size: 1.12rem; }
+  .lv .card p { margin: 2px 0 8px; color: var(--label-2); }
+  .lv .card .bar { margin-top: 4px; }
+  .lv .card .go { display: inline-block; margin-top: 10px; color: var(--tint-text); font-weight: 700; }
+  .more { margin-top: 18px; background: var(--cell); border-radius: 20px; }
+  .more div { padding: 13px 16px; border-bottom: 0.5px solid var(--sep); display: flex; justify-content: space-between; font-weight: 600; }
+  .more div:last-child { border-bottom: 0; }
+  .more div::after { content: "›"; color: var(--chev); font-size: 1.3rem; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ネクスト手帖　デザイン案</h1>
+  <p>今は、どの画面も「灰色の面に白い一覧」で同じ形が続いています。「これから」の画面で3つの案を並べました。いちばん右は「備え」の画面の案で、どの案とも組み合わせられます。中身は見本の版と同じ、架空の記入例です。</p>
+
+  <div class="row">
+
+    <!-- 案1 -->
+    <section class="opt">
+      <h2>案1　次の一歩が主役</h2>
+      <p class="what">開いてすぐ「次にやること」が大きく出ます。目標は2列のカードに。</p>
+      <div class="phone"><div class="screen">
+        <div class="title">これから</div>
+        <div class="next">
+          <p class="lab">次の一歩</p>
+          <p class="step">宿を探す</p>
+          <p class="goal">北海道で流氷を見る　2 / 3</p>
+          <div class="act">
+            <span class="done-btn"><span class="c">✓</span>進めた</span>
+            <span class="dots" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b></span>
+          </div>
+        </div>
+        <div class="o1-head"><h3>目標</h3><span class="count">一歩 6 / 13</span></div>
+        <div class="grid2">
+          <div class="tile"><span class="k">行きたい場所</span><span class="t">北海道で流氷を見る</span><span class="p"><span class="pips"><b class="d"></b><b class="d"></b><b></b></span><span class="count">2 / 3</span></span></div>
+          <div class="tile"><span class="k">会いたい人</span><span class="t">中学の恩師に会いに行く</span><span class="p"><span class="pips"><b class="d"></b><b></b><b></b></span><span class="count">1 / 3</span></span></div>
+          <div class="tile"><span class="k">やってみたいこと</span><span class="t">書道の展覧会に出す</span><span class="p"><span class="pips"><b class="d"></b><b></b><b></b><b></b></span><span class="count">1 / 4</span></span></div>
+          <div class="tile"><span class="k">続けたいこと</span><span class="t">毎朝の散歩</span><span class="p"><span class="pips"><b class="d"></b><b class="d"></b><b></b></span><span class="count">2 / 3</span></span></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-hidden="true">
+        <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>これから</span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>備え</span>
+        <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>ご家族へ</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</span>
+      </nav></div>
+      <ul class="notes">
+        <li>濃い緑のカードが1枚あるだけで、画面に強弱が付きます。</li>
+        <li>「進めた」を押すと、次の目標の一歩に切り替わります（下の点）。</li>
+        <li>色は今のままです。</li>
+      </ul>
+    </section>
+
+    <!-- 案2 -->
+    <section class="opt">
+      <h2>案2　種類ごとの色の表紙</h2>
+      <p class="what">目標を本の表紙のように並べます。種類ごとに、くすんだ色を1つずつ。</p>
+      <div class="phone"><div class="screen">
+        <div class="title">これから</div>
+        <div class="o2-total"><span class="n">6 / 13</span><div class="bar"><i style="width:46%"></i></div></div>
+        <div class="o2-kind"><h3>行きたい場所</h3><span class="count">1件</span></div>
+        <div class="shelf">
+          <div class="cover place"><span class="t">北海道で流氷を見る</span><span class="p"><span class="pips"><b class="d"></b><b class="d"></b><b></b></span>2 / 3</span></div>
+          <div class="cover new">＋<br>足す</div>
+        </div>
+        <div class="o2-kind"><h3>会いたい人</h3><span class="count">1件</span></div>
+        <div class="shelf">
+          <div class="cover photo"><span class="t">中学の恩師に会いに行く</span><span class="p"><span class="pips"><b class="d"></b><b></b><b></b></span>1 / 3</span></div>
+          <div class="cover new">＋<br>足す</div>
+        </div>
+        <div class="o2-kind"><h3>やってみたいこと</h3><span class="count">1件</span></div>
+        <div class="shelf">
+          <div class="cover try"><span class="t">書道の展覧会に出す</span><span class="p"><span class="pips"><b class="d"></b><b></b><b></b><b></b></span>1 / 4</span></div>
+          <div class="cover keep"><span class="t">毎朝の散歩</span><span class="p"><span class="pips"><b class="d"></b><b class="d"></b><b></b></span>2 / 3</span></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-hidden="true">
+        <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>これから</span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>備え</span>
+        <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>ご家族へ</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</span>
+      </nav></div>
+      <ul class="notes">
+        <li>いちばん華やかになります。横に送って見る形です。</li>
+        <li>自分の写真を入れると表紙になります（2枚目は写真の見本）。</li>
+        <li class="need">色が4つ増えます。写真を入れるには、写真を選ぶ機能が要ります。</li>
+      </ul>
+    </section>
+
+    <!-- 案3 -->
+    <section class="opt">
+      <h2>案3　いつまでに（年表）</h2>
+      <p class="what">目標を「いつまでに」で並べます。紙のような地で、手帖らしく。</p>
+      <div class="phone paper"><div class="screen">
+        <div class="title">これから</div>
+        <div class="tl">
+          <div class="yr"><span class="y">2027</span><span class="s">来年</span></div>
+          <div class="tcard"><span class="k">行きたい場所</span><p class="t">北海道で流氷を見る</p>
+            <div class="nums"><b class="d">✓</b><b class="d">✓</b><b>3</b><span class="nx">次：宿を探す</span></div></div>
+          <div class="tcard"><span class="k">会いたい人</span><p class="t">中学の恩師に会いに行く</p>
+            <div class="nums"><b class="d">✓</b><b>2</b><b>3</b><span class="nx">次：手紙を書く</span></div></div>
+          <div class="yr"><span class="y">2028</span><span class="s">まで</span></div>
+          <div class="tcard"><span class="k">やってみたいこと</span><p class="t">書道の展覧会に出す</p>
+            <div class="nums"><b class="d">✓</b><b>2</b><b>3</b><b>4</b></div></div>
+          <div class="yr"><span class="y" style="font-size:1.4rem">ずっと</span></div>
+          <div class="tcard"><span class="k">続けたいこと</span><p class="t">毎朝の散歩</p>
+            <div class="nums"><b class="d">✓</b><b class="d">✓</b><b>3</b></div></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-hidden="true">
+        <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>これから</span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>備え</span>
+        <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>ご家族へ</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</span>
+      </nav></div>
+      <ul class="notes">
+        <li>人生の先を見わたす形で、前向きさがいちばん出ます。</li>
+        <li>番号の丸が ✓ に変わっていく見せ方です（ほかのアプリと同じ）。</li>
+        <li class="need">目標を書くときに「いつまでに」を選ぶ欄が増えます。</li>
+      </ul>
+    </section>
+
+    <!-- 備え -->
+    <section class="opt">
+      <h2>備え　3つの段</h2>
+      <p class="what">レベル1〜3を、番号の丸と線でつないで、上から順に進む形に。</p>
+      <div class="phone"><div class="screen">
+        <div class="title">備え</div>
+        <div class="steps3">
+          <div class="lv"><span class="num d">✓</span><div class="card"><h3>まずはここから</h3><p>葬儀と、伝えたいことば</p><div class="bar"><i style="width:100%"></i></div><span class="count">7 / 7</span></div></div>
+          <div class="lv"><span class="num now">2</span><div class="card"><h3>くわしく</h3><p>手帖・大切な人・安心ボックス</p><div class="bar"><i style="width:56%"></i></div><span class="count">29 / 52</span></div></div>
+          <div class="lv"><span class="num">3</span><div class="card"><h3>法的に有効な遺言</h3><p>作り方と、相談の前にそろえること</p><span class="go">見る ›</span></div></div>
+        </div>
+        <div class="more"><div>誰に・いつ見せるか</div><div>印刷・控え</div><div>ご家族の方へ</div></div>
+      </div>
+      <nav class="tabs" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>これから</span>
+        <span class="on"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>備え</span>
+        <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>ご家族へ</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</span>
+      </nav></div>
+      <ul class="notes">
+        <li>「1が済んだら2へ」と、段を上がる感じが見えます。</li>
+        <li>済んだ段は丸が ✓ になります。</li>
+        <li>案1〜3のどれとも合わせられます。</li>
+      </ul>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>
