@@ -73,15 +73,16 @@ let showTimer = null;
 let showStopped = null;        // 「止める」「動かす」を押したら true / false。押していなければ null（動きを減らす設定なら止めておく）
 
 /** 写真（なければ SouSou の青の面）。飾りなので読み上げない */
-function coverImage(goal, cls) {
+function coverImage(goal, cls, first = false) {
   const c = goal ? coverOf(goal) : COVER_PHOTOS[0];
-  return c ? h('img', { class: cls, src: c.src, alt: '', loading: 'lazy', decoding: 'async' })
+  // 1枚目はすぐに読み込む（開いたときに写真が出ているように）
+  return c ? h('img', { class: cls, src: c.src, alt: '', loading: first ? 'eager' : 'lazy', fetchpriority: first ? 'high' : 'auto', decoding: 'async' })
     : h('span', { class: `${cls} is-plain`, 'aria-hidden': 'true' });
 }
 
 function slide(goal, i, n, body) {
   return h('article', { class: 'show-slide', 'aria-roledescription': 'スライド', 'aria-label': `${i + 1} / ${n}`, dataset: { goal: goal ? goal.id : '' } },
-    coverImage(goal, 'show-img'),
+    coverImage(goal, 'show-img', i === 0),
     h('span', { class: 'show-shade', 'aria-hidden': 'true' }),
     h('div', { class: 'show-body' }, h('p', { class: 'show-label', text: '次の一歩' }), ...body));
 }
