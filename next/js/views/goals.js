@@ -4,6 +4,7 @@
 import { h, append, icon, announce, confirmDialog } from '../dom.js';
 import { pageHead, progressBar } from '../components.js';
 import { GOAL_KINDS, GOAL_TITLE_MAX, goalProgress, newGoal, uid } from '../logic.js';
+import { COVER_PHOTOS, OWN_PHOTO_MAX, coverOf } from '../covers.js';
 
 const kindOf = (id) => GOAL_KINDS.find((k) => k.id === id) || GOAL_KINDS[0];
 const pctText = (p) => `${p.done} / ${p.total}`;
@@ -58,90 +59,152 @@ function undoBar(main, text, onUndo) {
 }
 
 // ───────── ホーム：これからの目標 ─────────
-// 上に「次の一歩」を大きく出し（案1）、目標は種類ごとの色の表紙で2列に並べる（案2の本の表紙）。2026-12-12 にユーザーが選んだ
+// 上は「次の一歩」のスライド（写真の上に大きく。数秒ごとに次の目標へ自動で切り替わる）、
+// 下は目標の写真の表紙を2列で。2026-12-12 にユーザーが選んだ（案1＋案2、SouSou の色、スライドショー、写真の表紙）
 
 const KIND_ORDER = GOAL_KINDS.map((k) => k.id);
 const byKind = (goals) => goals.slice().sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
 const goalHref = (g) => `#/goal/${encodeURIComponent(g.id)}`;
-const DOTS_MAX = 5;
-// 「次の一歩」でいま見ている目標（画面を描き直しても同じ目標のまま）
-let heroGoalId = null;
+const SHOW_MS = 6000;          // 次のスライドへ自動で移るまで
+const DOTS_MAX = 8;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let heroGoalId = null;         // いま見ているスライドの目標（描き直しても同じ目標から）
+let showTimer = null;
+let showStopped = null;        // 「止める」「動かす」を押したら true / false。押していなければ null（動きを減らす設定なら止めておく）
 
-/** 次の一歩のカード。「進めた」で印が付き、その目標の次の一歩（なければ次の目標）に移る */
-function nextCard(main, ctx, list) {
-  const { store } = ctx;
-  const card = (...body) => h('section', { class: 'next-card', 'aria-labelledby': 'next-label' },
-    h('p', { class: 'next-label', id: 'next-label', text: '次の一歩' }), ...body);
-
-  if (!list.length) {
-    return card(
-      h('p', { class: 'next-step', text: '目標を1つ書く' }),
-      h('div', { class: 'next-actions' },
-        h('a', { class: 'next-btn', id: 'next-write', href: '#/goal/new/place', text: '書く' })));
-  }
-  const pending = list.filter((g) => g.steps.some((st) => !st.done));
-  if (!pending.length) {
-    const g = list.find((x) => !x.steps.length) || list[0];
-    return card(
-      h('p', { class: 'next-step', text: '次の一歩を足す' }),
-      h('p', { class: 'next-goal' }, h('a', { href: goalHref(g), text: g.title })),
-      h('div', { class: 'next-actions' },
-        h('a', { class: 'next-btn', id: 'next-add', href: goalHref(g), text: '足す' })));
-  }
-
-  const g = pending.find((x) => x.id === heroGoalId) || pending[0];
-  heroGoalId = g.id;
-  const st = g.steps.find((x) => !x.done);
-  const p = goalProgress(g);
-  const setDone = (on) => store.update(() => {
-    const s2 = store.state.goals.find((x) => x.id === g.id)?.steps.find((x) => x.id === st.id);
-    if (s2) s2.done = on;
-  }, { immediate: true });
-
-  const doneBtn = h('button', {
-    type: 'button', class: 'next-btn', id: 'next-done', 'aria-label': `「${st.text}」を進めた`,
-    onclick: () => {
-      setDone(true);
-      ctx.rerender('#next-done, .next-btn');
-      announce(`「${st.text}」に印を付けました`);
-      undoBar(main, `「${st.text}」に印を付けました`, () => {
-        setDone(false);
-        heroGoalId = g.id;
-        ctx.rerender('#next-done');
-        announce('元に戻しました');
-      });
-    },
-  }, h('span', { class: 'next-btn-mark', 'aria-hidden': 'true', text: '✓' }), '進めた');
-
-  // ほかの目標の次の一歩へ（少ないときは点、多いときは前・次）
-  const show = (id) => { heroGoalId = id; ctx.rerender('.next-dot[aria-pressed="true"], .next-arrow'); };
-  const i = pending.indexOf(g);
-  let others = null;
-  if (pending.length > 1 && pending.length <= DOTS_MAX) {
-    others = h('div', { class: 'next-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' },
-      pending.map((x) => h('button', {
-        type: 'button', class: 'next-dot', 'aria-pressed': String(x.id === g.id), 'aria-label': x.title,
-        onclick: () => show(x.id),
-      })));
-  } else if (pending.length > DOTS_MAX) {
-    others = h('div', { class: 'next-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' },
-      h('button', { type: 'button', class: 'next-arrow', 'aria-label': '前の目標', text: '‹', onclick: () => show(pending[(i - 1 + pending.length) % pending.length].id) }),
-      h('span', { class: 'next-count', text: `${i + 1} / ${pending.length}` }),
-      h('button', { type: 'button', class: 'next-arrow', 'aria-label': '次の目標', text: '›', onclick: () => show(pending[(i + 1) % pending.length].id) }));
-  }
-
-  return card(
-    h('p', { class: 'next-step', text: st.text }),
-    h('p', { class: 'next-goal' },
-      h('a', { href: goalHref(g), text: g.title }),
-      h('span', { class: 'next-goal-num', 'aria-label': `${p.total}の一歩のうち${p.done}つ進めた`, text: pctText(p) })),
-    h('div', { class: 'next-actions' }, doneBtn, others));
+/** 写真（なければ SouSou の青の面）。飾りなので読み上げない */
+function coverImage(goal, cls) {
+  const c = goal ? coverOf(goal) : COVER_PHOTOS[0];
+  return c ? h('img', { class: cls, src: c.src, alt: '', loading: 'lazy', decoding: 'async' })
+    : h('span', { class: `${cls} is-plain`, 'aria-hidden': 'true' });
 }
 
-/** 本の表紙のような目標のカード（種類ごとの色） */
+function slide(goal, i, n, body) {
+  return h('article', { class: 'show-slide', 'aria-roledescription': 'スライド', 'aria-label': `${i + 1} / ${n}`, dataset: { goal: goal ? goal.id : '' } },
+    coverImage(goal, 'show-img'),
+    h('span', { class: 'show-shade', 'aria-hidden': 'true' }),
+    h('div', { class: 'show-body' }, h('p', { class: 'show-label', text: '次の一歩' }), ...body));
+}
+
+function nextShow(main, ctx, list) {
+  const { store } = ctx;
+  const pending = list.filter((g) => g.steps.some((st) => !st.done));
+  let slides;
+  if (!list.length) {
+    slides = [slide(null, 0, 1, [
+      h('p', { class: 'show-step', text: '目標を1つ書く' }),
+      h('p', { class: 'show-goal', text: '行きたい場所、会いたい人、やってみたいこと。' }),
+      h('a', { class: 'show-btn', id: 'next-write', href: '#/goal/new/place', text: '書く' })])];
+  } else if (!pending.length) {
+    const g = list.find((x) => !x.steps.length) || list[0];
+    slides = [slide(g, 0, 1, [
+      h('p', { class: 'show-step', text: '次の一歩を足す' }),
+      h('p', { class: 'show-goal' }, h('a', { href: goalHref(g), text: g.title })),
+      h('a', { class: 'show-btn', id: 'next-add', href: goalHref(g), text: '足す' })])];
+  } else {
+    slides = pending.map((g, i) => {
+      const st = g.steps.find((x) => !x.done);
+      const p = goalProgress(g);
+      const setDone = (on) => store.update(() => {
+        const s2 = store.state.goals.find((x) => x.id === g.id)?.steps.find((x) => x.id === st.id);
+        if (s2) s2.done = on;
+      }, { immediate: true });
+      return slide(g, i, pending.length, [
+        h('p', { class: 'show-step', text: st.text }),
+        h('p', { class: 'show-goal' },
+          h('a', { href: goalHref(g), text: g.title }),
+          h('span', { class: 'show-num', 'aria-label': `${p.total}の一歩のうち${p.done}つ進めた`, text: pctText(p) })),
+        h('button', {
+          type: 'button', class: 'show-btn', id: `next-done-${g.id}`, 'aria-label': `「${st.text}」を進めた`,
+          onclick: () => {
+            heroGoalId = g.id;
+            setDone(true);
+            ctx.rerender(`#next-done-${CSS.escape(g.id)}, .show-btn`);
+            announce(`「${st.text}」に印を付けました`);
+            undoBar(main, `「${st.text}」に印を付けました`, () => {
+              setDone(false);
+              heroGoalId = g.id;
+              ctx.rerender(`#next-done-${CSS.escape(g.id)}`);
+              announce('元に戻しました');
+            });
+          },
+        }, h('span', { class: 'show-btn-mark', 'aria-hidden': 'true', text: '✓' }), '進めた'),
+      ]);
+    });
+  }
+
+  const n = slides.length;
+  const track = h('div', { class: 'show-track' }, slides);
+  const dots = n > 1 && n <= DOTS_MAX ? slides.map((sl, i) => h('button', {
+    type: 'button', class: 'show-dot', 'aria-label': pending[i]?.title || `${i + 1}枚目`,
+    onclick: () => { go(i, true); },
+  })) : [];
+  const count = n > DOTS_MAX ? h('span', { class: 'show-count' }) : null;
+  const stopBtn = n > 1 ? h('button', { type: 'button', class: 'show-stop', id: 'show-stop' }) : null;
+  const section = h('section', { class: 'show', 'aria-labelledby': 'show-title' },
+    h('h2', { class: 'visually-hidden', id: 'show-title', text: '次の一歩' }),
+    track,
+    n > 1 ? h('div', { class: 'show-ctrl' }, h('div', { class: 'show-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' }, dots, count), stopBtn) : null);
+
+  // ── 自動で切り替える ──
+  let cur = 0;
+  let lastTouch = Date.now();
+  let hold = false;
+  const stopped = () => (showStopped ?? reduceMotion.matches);
+  const mark = (i) => {
+    cur = i;
+    dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    if (count) count.textContent = `${i + 1} / ${n}`;
+    const id = slides[i]?.dataset.goal;
+    if (id) heroGoalId = id;
+  };
+  function go(i, byUser) {
+    track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    mark(i);
+    if (byUser) lastTouch = Date.now();
+  }
+  const paintStop = () => {
+    if (!stopBtn) return;
+    stopBtn.textContent = stopped() ? '動かす' : '止める';
+    stopBtn.setAttribute('aria-label', stopped() ? 'スライドを自動で動かす' : 'スライドの自動の切り替えを止める');
+  };
+  if (stopBtn) stopBtn.addEventListener('click', () => { showStopped = !stopped(); lastTouch = Date.now(); paintStop(); });
+  paintStop();
+  let raf = 0;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { if (track.clientWidth) mark(Math.round(track.scrollLeft / track.clientWidth)); });
+  }, { passive: true });
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) track.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true });
+  section.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold = true; });
+  section.addEventListener('pointerleave', () => { hold = false; lastTouch = Date.now(); });
+  section.addEventListener('focusin', () => { hold = true; });
+  section.addEventListener('focusout', (e) => { if (!section.contains(e.relatedTarget)) { hold = false; lastTouch = Date.now(); } });
+
+  clearInterval(showTimer);
+  if (n > 1) {
+    showTimer = setInterval(() => {
+      if (!track.isConnected) { clearInterval(showTimer); return; }
+      if (stopped() || hold || document.hidden || Date.now() - lastTouch < SHOW_MS) return;
+      go((cur + 1) % n, false);
+      lastTouch = Date.now();
+    }, 500);
+  }
+
+  // 前に見ていた目標のスライドから始める（画面に入ってから位置を合わせる）
+  const start = Math.max(0, slides.findIndex((sl) => sl.dataset.goal === heroGoalId));
+  mark(start);
+  queueMicrotask(() => { track.scrollLeft = start * track.clientWidth; });
+  return section;
+}
+
+/** 写真の表紙のカード */
 function cover(g) {
   const k = kindOf(g.kind);
-  return h('li', null, h('a', { class: `cover cover-${k.id}`, href: goalHref(g) },
+  const c = coverOf(g);
+  return h('li', null, h('a', { class: `cover${c ? ' has-photo' : ''}`, href: goalHref(g) },
+    c ? h('img', { class: 'cover-img', src: c.src, alt: '', loading: 'lazy', decoding: 'async' }) : null,
+    c ? h('span', { class: 'cover-shade', 'aria-hidden': 'true' }) : null,
     h('span', { class: 'cover-kind', text: k.name }),
     h('span', { class: 'cover-title', text: g.title }),
     progressLine(g)));
@@ -154,7 +217,7 @@ export function renderGoals(main, ctx) {
 
   append(main,
     pageHead('これからの目標'),
-    nextCard(main, ctx, list),
+    nextShow(main, ctx, list),
     h('section', { class: 'goal-shelf', 'aria-labelledby': 'goals-title' },
       h('div', { class: 'goal-group-head' },
         h('h2', { class: 'goal-group-title', id: 'goals-title', text: '目標' }),
@@ -164,11 +227,16 @@ export function renderGoals(main, ctx) {
           ? [list.map(cover), h('li', null, h('a', { class: 'cover cover-new', href: '#/goal/new/place' },
             h('span', { class: 'cover-new-plus', 'aria-hidden': 'true', text: '＋' }),
             h('span', { text: '目標を書く' })))]
-          // まだ目標がないときは、4つの種類を例といっしょに見せる（何を書けばいいか迷わないように）
-          : GOAL_KINDS.map((k) => h('li', null, h('a', { class: `cover cover-${k.id} cover-empty`, href: `#/goal/new/${k.id}` },
-            h('span', { class: 'cover-kind', text: k.name }),
-            h('span', { class: 'cover-example', text: k.example }),
-            h('span', { class: 'cover-write', text: '＋ 書く' })))))));
+          // まだ目標がないときは、4つの種類を写真と例といっしょに見せる（何を書けばいいか迷わないように）
+          : GOAL_KINDS.map((k) => {
+            const p = COVER_PHOTOS.find((x) => x.kind === k.id);
+            return h('li', null, h('a', { class: 'cover has-photo cover-empty', href: `#/goal/new/${k.id}` },
+              p ? h('img', { class: 'cover-img', src: p.src, alt: '', loading: 'lazy', decoding: 'async' }) : null,
+              h('span', { class: 'cover-shade', 'aria-hidden': 'true' }),
+              h('span', { class: 'cover-kind', text: k.name }),
+              h('span', { class: 'cover-example', text: k.example }),
+              h('span', { class: 'cover-write', text: '＋ 書く' })));
+          }))));
 }
 
 // ───────── 目標を足す ─────────
@@ -226,6 +294,123 @@ export function renderGoalNew(main, ctx, kindId) {
     h('section', { class: 'group', 'aria-labelledby': 'ideas-title' },
       h('h2', { class: 'goal-group-title', id: 'ideas-title', text: '例から選ぶ' }), ideas),
     h('button', { type: 'button', class: 'btn btn-primary btn-block', text: '決める', onclick: create }));
+}
+
+// ───────── 表紙の写真を選ぶ ─────────
+const OWN_SIZES = [[960, 0.8], [720, 0.72], [560, 0.66]];
+let pickerOpenFor = null;   // 表紙を選んだ直後の描き直しで、選ぶ場所を開いておく目標
+
+/** 選んだ写真を縮めて data URL にする（この端末の中だけ。どこにも送らない） */
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ng) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = ng;
+      im.src = url;
+    });
+    for (const [max, q] of OWN_SIZES) {
+      const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * r));
+      c.height = Math.max(1, Math.round(img.naturalHeight * r));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', q);
+      if (data.length <= OWN_PHOTO_MAX) return data;
+    }
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function coverPicker(main, ctx, g) {
+  const { store } = ctx;
+  const find = () => store.state.goals.find((x) => x.id === g.id);
+  const cur = coverOf(g);
+  const warn = h('p', { class: 'field-warn', role: 'alert' });
+
+  // 表紙を変える。前の表紙には「取り消す」で戻れる
+  const setCover = (next, focusSel, text) => {
+    const before = find().cover;
+    let failed = false;
+    const off = store.subscribe((st) => { if (st === 'error') failed = true; });
+    store.update(() => { const gg = find(); if (next) gg.cover = next; else delete gg.cover; }, { immediate: true });
+    off();
+    if (failed) {
+      // 写真が大きくて保存できなかったときは、元の表紙に戻す
+      store.update(() => { const gg = find(); if (before) gg.cover = before; else delete gg.cover; }, { immediate: true });
+      pickerOpenFor = g.id;
+      ctx.rerender('#cover-own-label');
+      const w = document.getElementById('cover-warn');
+      if (w) w.textContent = '写真を保存できませんでした。この端末の空きが足りないようです。表紙は元のままです。';
+      return;
+    }
+    pickerOpenFor = g.id;
+    ctx.rerender(focusSel);
+    announce(text);
+    undoBar(main, text, () => {
+      store.update(() => { const gg = find(); if (before) gg.cover = before; else delete gg.cover; }, { immediate: true });
+      ctx.rerender('#goal-cover-change');
+      announce('元に戻しました');
+    });
+  };
+
+  const own = g.cover?.type === 'own';
+  const none = g.cover?.type === 'none';
+  const chosenId = g.cover?.type === 'preset' ? g.cover.id : (!g.cover && cur ? COVER_PHOTOS.find((x) => x.src === cur.src)?.id : null);
+  const kindFirst = COVER_PHOTOS.filter((x) => x.kind === g.kind).concat(COVER_PHOTOS.filter((x) => x.kind !== g.kind));
+
+  const fileInput = h('input', {
+    type: 'file', accept: 'image/*', id: 'cover-own-file', class: 'visually-hidden',
+    onchange: async (e) => {
+      const file = e.currentTarget.files?.[0];
+      e.currentTarget.value = '';
+      warn.textContent = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { warn.textContent = '写真のファイルを選んでください。'; return; }
+      let data = null;
+      try { data = await shrinkPhoto(file); } catch { data = null; }
+      if (!data) { warn.textContent = 'この写真は読み込めませんでした。別の写真を選んでください。'; return; }
+      setCover({ type: 'own', data }, '#cover-own-label', '自分の写真を表紙にしました');
+    },
+  });
+
+  const body = h('div', { class: 'cover-pick', id: 'cover-pick', hidden: true },
+    h('p', { class: 'cover-pick-note', text: '写真を押すと、表紙が変わります。' }),
+    h('ul', { class: 'cover-pick-grid' }, kindFirst.map((ph) => h('li', null, h('button', {
+      type: 'button', class: 'cover-pick-btn', id: `cover-pick-${ph.id}`, 'aria-pressed': String(chosenId === ph.id && !own && !none), 'aria-label': ph.label,
+      onclick: () => setCover({ type: 'preset', id: ph.id }, `#cover-pick-${ph.id}`, `表紙を「${ph.label}」にしました`),
+    }, h('img', { src: ph.src, alt: '', loading: 'lazy', decoding: 'async' }))))),
+    h('div', { class: 'cover-pick-more' },
+      fileInput,
+      h('label', { class: `btn btn-secondary${own ? ' is-on' : ''}`, for: 'cover-own-file', id: 'cover-own-label', tabindex: '0',
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } } }, '自分の写真を使う'),
+      h('button', {
+        type: 'button', class: 'btn btn-quiet', id: 'cover-none', 'aria-pressed': String(none), text: '写真を使わない',
+        onclick: () => setCover({ type: 'none' }, '#cover-none', '表紙の写真を外しました'),
+      })),
+    h('p', { class: 'cover-pick-note', text: '自分の写真は、この端末の中だけにしまいます。どこにも送りません。' }),
+    h('p', { class: 'field-warn', role: 'alert', id: 'cover-warn' }),
+    warn);
+
+  const toggle = h('button', {
+    type: 'button', class: 'goal-cover-change', id: 'goal-cover-change', 'aria-expanded': 'false', 'aria-controls': 'cover-pick', text: '表紙を変える',
+    onclick: (e) => {
+      const open = body.hidden;
+      body.hidden = !open;
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+    },
+  });
+  // 選んだあとの描き直しでは、選ぶ場所を開いたままにする
+  if (pickerOpenFor === g.id) { body.hidden = false; toggle.setAttribute('aria-expanded', 'true'); }
+  pickerOpenFor = null;
+
+  const banner = h('div', { class: `goal-banner${cur ? ' has-photo' : ''}` },
+    cur ? h('img', { class: 'goal-banner-img', src: cur.src, alt: '' }) : null,
+    toggle);
+  return [banner, body];
 }
 
 // ───────── 目標ごとの画面 ─────────
@@ -332,8 +517,11 @@ export function renderGoal(main, ctx, id) {
     },
   });
 
+  const [banner, picker] = coverPicker(main, ctx, g);
   append(main,
     h('nav', { class: 'crumb' }, h('a', { href: '#/home', text: 'これから' })),
+    banner,
+    picker,
     head,
     progress,
     h('section', { class: 'group', 'aria-labelledby': 'steps-title' },

@@ -2,6 +2,7 @@
 // 進捗計算、今日の1問、開示設定とプレビュー、手続きナビの期限計算、バックアップの検証。
 // Node のテスト（tests/logic.test.js）からも読み込む。
 
+import { cleanCover } from './covers.js';
 import {
   QUESTIONS, CATEGORIES, DISCLOSURE_CATEGORIES, RELATIONS, PEOPLE_QUESTION_ID,
 } from './questions.js';
@@ -137,6 +138,8 @@ function cleanGoals(raw) {
     createdAt: isDateKey(g.createdAt) ? g.createdAt : '',
     steps: (Array.isArray(g.steps) ? g.steps : []).filter((st) => isObj(st) && clip(st.text, GOAL_TITLE_MAX)).slice(0, 100)
       .map((st) => ({ id: clip(st.id, 40) || uid(), text: clip(st.text, GOAL_TITLE_MAX), done: st.done === true })),
+    // 表紙の写真（決めていなければ持たない＝種類の写真から自動で）
+    ...(cleanCover(g.cover) ? { cover: cleanCover(g.cover) } : {}),
   }));
 }
 

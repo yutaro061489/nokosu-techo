@@ -1523,3 +1523,142 @@ body.is-locked .skip-link { display: none; }
 .cover-empty .cover-kind { font-size: 1.12rem; font-weight: 800; }
 .cover-example { line-height: 1.5; color: var(--label-2); }
 .cover-write { margin-top: auto; font-weight: 700; }
+
+/* ══ 2026-12-12 SouSou（終活アプリ）の元の色にそろえる：青 #5195c4、紺の文字、クリームの地 ══
+   ユーザーの要望：「ソウソウの元々の色味を参考に」「アイコンを増やさない」「単調さをなくして、ワクワクする感じに」
+   白い文字をのせる青は #3078aa（4.8:1）、青い文字は #2a6a98（白地 5.8:1） */
+:root {
+  --bg: #fdfbf7;
+  --cell: #f2f1e9;
+  --cell-2: #ffffff;
+  --cell-hero: #e6f0f8;
+  --bar: #fdfbf7;
+  --press: #e7e5dc;
+  --fill: #ecebe3;
+  --fill-strong: #dcdad0;
+  --label: #1a2e49;
+  --label-2: #56657a;
+  --label-3: #687586;
+  --sep: #e2e0d6;
+  --sep-opaque: #e2e0d6;
+  --chevron: #98a2ae;
+  --control-border: #7a8696;
+  --tint: #5195c4;
+  --tint-text: #2a6a98;
+  --btn-fill: #3078aa;
+  --btn-fill-hover: #3a85ba;
+  --btn-lip: #22597f;
+  --on-tint: #1a2e49;
+  --tint-wash: #e6f0f8;
+  --tab-text: #56657a;
+  --focus: #2a6a98;
+  --sun: #f1b25c;            /* SouSou の絵の黄色。紺の文字 7.6:1 */
+  --sun-lip: #c98a32;
+  --k-place: #e6f0f8;  --k-place-t: #2a6a98;
+  --k-person: #fae7cd; --k-person-t: #8a5300;
+  --k-try: #e5efe3;    --k-try-t: #36643a;
+  --k-keep: #ece8f3;   --k-keep-t: #54487f;
+}
+/* 青い主ボタンの上は白い文字 */
+.skip-link, .skip-link:focus,
+.btn-primary, .btn-primary:hover, .dialog-actions .btn-primary,
+.guide-num, .today-saved-mark { color: #fff; }
+.tab[aria-current="page"], .tab.is-current, .nav-link[aria-current="page"], .nav-link[aria-current="page"] .icon { color: var(--tint-text); }
+.choice:has(input[type="checkbox"]:checked)::after {
+  background: var(--btn-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 72% no-repeat;
+}
+.task-check:checked {
+  background: var(--btn-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 72% no-repeat;
+}
+
+/* これからの画面は、SouSou のホームのように上が淡い空色 */
+body:has(main[data-route="home"]) { background: linear-gradient(180deg, #e4eff8 0, #eef4f9 280px, var(--bg) 560px) no-repeat, var(--bg); }
+body:has(main[data-route="home"]) .appbar { background: rgba(228, 239, 248, 0.88); }
+
+/* ── 次の一歩のスライド（写真の上に大きく。数秒ごとに自動で切り替わる）── */
+.show { margin: 0 0 32px; }
+.show-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-hero); scrollbar-width: none;
+  overscroll-behavior-x: contain; box-shadow: 0 10px 28px rgba(26, 46, 73, 0.18); background: #1a2e49; }
+.show-track::-webkit-scrollbar { display: none; }
+.show-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden;
+  min-height: clamp(21rem, 78vw, 26rem); display: flex; align-items: flex-end; color: #fff; }
+.show-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 40%;
+  animation: show-drift 14s ease-in-out infinite alternate; }
+.show-img.is-plain { background: linear-gradient(135deg, #5195c4, #2a6a98); animation: none; }
+@keyframes show-drift { from { transform: scale(1); } to { transform: scale(1.08); } }
+.show-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 30%, rgba(16, 30, 48, 0.55) 58%, rgba(16, 30, 48, 0.86) 100%); }
+.show-body { position: relative; display: grid; gap: 8px; width: 100%; padding: 22px 20px 20px; }
+.show-label { justify-self: start; margin: 0; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #1a2e49;
+  font-weight: 700; font-size: max(0.9rem, 15px); }
+.show-step { margin: 2px 0 0; font-size: 1.75rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
+.show-goal { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.show-goal a { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.show-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+.show-btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: var(--r-btn);
+  background: var(--sun); color: #1a2e49; box-shadow: 0 3px 0 var(--sun-lip); margin-bottom: 3px;
+  font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.show-btn:has(.show-btn-mark) { padding-left: 11px; }
+.show-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sun-lip); }
+.show-btn-mark { width: 30px; height: 30px; border-radius: 50%; background: #1a2e49; color: #fff; display: grid; place-items: center; font-size: 0.95rem; }
+.show-btn:focus-visible, .show-goal a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.show-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.show-dots { display: flex; align-items: center; flex-wrap: wrap; }
+.show-dot { width: 30px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.show-dot::before { content: ""; width: 10px; height: 10px; border-radius: 999px; background: #c3ccd6; transition: width var(--dur-3) var(--ease-out), background var(--dur-3); }
+.show-dot[aria-current="true"]::before { width: 24px; background: var(--tint); }
+.show-dot:focus-visible, .show-stop:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 999px; }
+.show-count { font-weight: 700; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.show-stop { min-height: 44px; padding: 0 18px; border: 2px solid var(--tint); border-radius: 999px; background: #fff; color: var(--tint-text);
+  font: inherit; font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .show-img { animation: none; }
+  .show-dot::before { transition: none; }
+  .show-btn:active { transform: none; }
+}
+
+/* ── 目標の表紙：写真の上に題 ── */
+.cover.has-photo { color: #fff; background: #1a2e49; overflow: hidden; min-height: 12.5rem; justify-content: flex-end; padding: 14px 14px 14px 20px; isolation: isolate; }
+.cover.has-photo::before { z-index: 2; background: #fff; opacity: 0.35; }
+.cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform var(--dur-4) var(--ease-out); }
+.cover-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16, 30, 48, 0.05) 0%, rgba(16, 30, 48, 0.35) 45%, rgba(16, 30, 48, 0.84) 100%); }
+@media (hover: hover) { .cover.has-photo:hover .cover-img { transform: scale(1.05); } }
+.cover.has-photo .cover-kind { align-self: flex-start; margin-bottom: auto; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #1a2e49; }
+.cover.has-photo .cover-title { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
+.cover.has-photo .goal-progress { margin-top: 2px; }
+.cover.has-photo .goal-progress-num, .cover.has-photo .goal-progress-none { color: #fff; }
+.cover.has-photo .pip { background: rgba(255, 255, 255, 0.4); }
+.cover.has-photo .pip.is-on, .cover.has-photo .bar-fill { background: var(--sun); }
+.cover.has-photo .bar { background: rgba(255, 255, 255, 0.35); }
+.cover.has-photo:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* 写真を使わない表紙は、SouSou のホームのカードのように：淡い青の面に青い細い線 */
+.cover:not(.has-photo):not(.cover-new) { background: #f2f6f8; color: var(--label); box-shadow: inset 0 0 0 1.5px var(--tint); }
+.cover:not(.has-photo):not(.cover-new)::before { background: var(--tint); opacity: 0.9; }
+.cover:not(.has-photo):not(.cover-new) .cover-kind { color: var(--tint-text); }
+.cover:not(.has-photo):not(.cover-new) .pip.is-on, .cover:not(.has-photo):not(.cover-new) .bar-fill { background: var(--tint); }
+.cover:not(.has-photo):not(.cover-new) .pip, .cover:not(.has-photo):not(.cover-new) .bar { background: #d5dee7; }
+.cover-new { background: rgba(255, 255, 255, 0.7); border-color: #b9cde0; }
+.cover-empty .cover-example { color: #fff; line-height: 1.5; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.cover-empty .cover-write { margin-top: 4px; align-self: flex-start; padding: 4px 14px; border-radius: 999px; background: var(--sun); color: #1a2e49; }
+@media (prefers-reduced-motion: reduce) { .cover-img { transition: none; } .cover.has-photo:hover .cover-img { transform: none; } }
+
+/* ── 目標ごとの画面：上に表紙の写真、「表紙を変える」 ── */
+.goal-banner { position: relative; margin: 4px 0 18px; display: flex; justify-content: flex-end; }
+.goal-banner.has-photo { aspect-ratio: 16 / 8; border-radius: var(--r-group); overflow: hidden; background: #1a2e49; align-items: flex-end; }
+.goal-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.goal-cover-change { position: relative; min-height: 44px; padding: 0 18px; border: 2px solid var(--tint); border-radius: 999px; background: #fff; color: var(--tint-text);
+  font: inherit; font-weight: 700; cursor: pointer; }
+.goal-banner.has-photo .goal-cover-change { margin: 12px; border-color: #fff; color: #1a2e49; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
+.goal-cover-change:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cover-pick { margin: -6px 0 24px; padding: 16px; border-radius: var(--r-group); background: var(--cell-2); box-shadow: inset 0 0 0 1px var(--sep); display: grid; gap: 12px; }
+.cover-pick-note { margin: 0; color: var(--label-2); }
+.cover-pick-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .cover-pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cover-pick-btn { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--fill); }
+.cover-pick-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-pick-btn[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--btn-fill); }
+.cover-pick-btn[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--btn-fill); color: #fff; font-weight: 800; }
+.cover-pick-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cover-pick-more { display: flex; flex-wrap: wrap; gap: 10px; }
+.cover-pick-more .btn.is-on, .cover-pick-more [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn-fill); }
+.cover-pick-more label.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

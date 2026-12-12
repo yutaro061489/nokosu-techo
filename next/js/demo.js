@@ -71,23 +71,23 @@ export function demoState() {
     ],
     navi: { deathDate: '', checked: {} },
     goals: [
-      { id: 'g1', kind: 'place', title: '北海道で流氷を見る', createdAt: '', steps: [
+      { id: 'g1', kind: 'place', title: '北海道で流氷を見る', createdAt: '', cover: { type: 'preset', id: 'place-1' }, steps: [
         { id: 'g1s1', text: '行く時期を決める', done: true },
         { id: 'g1s2', text: '美紀に声をかける', done: true },
         { id: 'g1s3', text: '宿を探す', done: false },
       ] },
-      { id: 'g2', kind: 'person', title: '中学の恩師に会いに行く', createdAt: '', steps: [
+      { id: 'g2', kind: 'person', title: '中学の恩師に会いに行く', createdAt: '', cover: { type: 'preset', id: 'person-2' }, steps: [
         { id: 'g2s1', text: '同窓会の名簿で連絡先を探す', done: true },
         { id: 'g2s2', text: '手紙を書く', done: false },
         { id: 'g2s3', text: '会う日を決める', done: false },
       ] },
-      { id: 'g3', kind: 'try', title: '書道の展覧会に出す', createdAt: '', steps: [
+      { id: 'g3', kind: 'try', title: '書道の展覧会に出す', createdAt: '', cover: { type: 'preset', id: 'try-1' }, steps: [
         { id: 'g3s1', text: '先生に相談する', done: true },
         { id: 'g3s2', text: '書く言葉を決める', done: false },
         { id: 'g3s3', text: '毎週1枚書く', done: false },
         { id: 'g3s4', text: '申し込みをする', done: false },
       ] },
-      { id: 'g4', kind: 'keep', title: '毎朝の散歩', createdAt: '', steps: [
+      { id: 'g4', kind: 'keep', title: '毎朝の散歩', createdAt: '', cover: { type: 'preset', id: 'keep-1' }, steps: [
         { id: 'g4s1', text: '歩く道を決める', done: true },
         { id: 'g4s2', text: '1週間続ける', done: true },
         { id: 'g4s3', text: '1か月続ける', done: false },
