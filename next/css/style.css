@@ -1444,3 +1444,15 @@ body.is-locked .skip-link { display: none; }
 /* 目標の例：押すと欄に入る */
 .goal-ideas { display: flex; flex-wrap: wrap; gap: 8px; }
 .goal-idea { white-space: normal; text-align: left; font-weight: 600; }
+
+/* レベル3：法的に有効な遺言 */
+.will-intro { display: grid; gap: 10px; margin: 0 4px 22px; line-height: 1.7; }
+.will-actions { margin: 0 0 26px; }
+.will-way { background: var(--cell); border-radius: var(--r-group); padding: 18px 18px 16px; margin-bottom: 14px; }
+.will-way-title { font-size: 1.08rem; font-weight: 700; margin: 0 0 10px; }
+.will-points { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.7; }
+.will-sources { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--sep); }
+.will-sources-title { font-weight: 700; margin: 0 0 4px; }
+.will-sources ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.will-sources a { color: var(--tint-text); overflow-wrap: anywhere; }
+.will-checked { margin: 4px 4px 24px; line-height: 1.7; color: var(--label-2); }

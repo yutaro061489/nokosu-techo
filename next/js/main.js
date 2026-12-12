@@ -9,6 +9,7 @@ import { FONT_SIZES } from './views/settings.js';
 import { renderGoals, renderGoal, renderGoalNew } from './views/goals.js';
 import { renderSonae } from './views/sonae.js';
 import { renderVault, closeVault } from './views/vault.js';
+import { renderWill } from './views/will.js';
 import { renderNoteIndex, renderNoteList, renderNoteStep } from './views/note.js';
 import { renderDigital } from './views/digital.js';
 import { renderDisclosure } from './views/disclosure.js';
@@ -221,7 +222,7 @@ const ctx = {
 // 同じタブの中で深くなれば forward、浅くなれば back、別のタブなら tab。同じ画面の描き直しでは動かさない
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // タブバーにない画面は、どの画面の「奥」にあるか（ホームの一覧やメニューから開く）
-const PARENT = { goal: 'home', note: 'sonae', vault: 'sonae', digital: 'sonae', disclosure: 'sonae', letters: 'sonae', export: 'sonae', settings: 'sonae', guide: 'sonae', read: 'navi' };
+const PARENT = { goal: 'home', note: 'sonae', vault: 'sonae', will: 'sonae', digital: 'sonae', disclosure: 'sonae', letters: 'sonae', export: 'sonae', settings: 'sonae', guide: 'sonae', read: 'navi' };
 const tabOf = (seg) => PARENT[seg] || seg;
 function navKind(prevKey, nextKey) {
   if (!prevKey) return null;
@@ -295,6 +296,7 @@ function renderPage({ focusSelector } = {}) {
         break;
       case 'sonae': renderSonae(main, ctx); break;
       case 'vault': renderVault(main, ctx); break;
+      case 'will': renderWill(main, ctx); break;
       case 'note':
         if (!parts[1]) renderNoteIndex(main, ctx);
         else if (!parts[2]) renderNoteList(main, ctx, parts[1]);

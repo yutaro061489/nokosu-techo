@@ -5,7 +5,7 @@ import { pageHead, progressBar } from '../components.js';
 import { overallProgress, disclosureWarnings, backupReminder, isAnswered } from '../logic.js';
 import { NOTE_SETS, questionById } from '../questions.js';
 
-function row({ href, title, sub, bar, id }) {
+export function sonaeRow({ href, title, sub, bar, id }) {
   return h('li', null, h('a', { class: 'list-row sonae-row', href, id },
     h('span', { class: 'list-row-text' },
       h('span', { class: 'list-row-title', text: title }),
@@ -28,6 +28,10 @@ export function renderSonae(main, ctx) {
   const lv1qs = lv1.ids.map(questionById).filter(Boolean);
   const lv1done = lv1qs.filter((q) => isAnswered(q, state.answers[q.id])).length;
   const heading = (id, text) => h('h2', { class: 'goal-group-title', id, text });
+  const row = sonaeRow;
+  // レベル3：法的に有効な遺言（作り方の紹介と、相談の前にそろえること）
+  const WILL_SUB = { holograph: '自筆の遺言書があります', notarial: '公正証書遺言があります', planning: 'これから書く予定です' };
+  const willSub = WILL_SUB[state.answers['will.exists']] || '作り方と、相談の前にそろえること';
 
   append(main,
     pageHead('備え'),
@@ -43,6 +47,10 @@ export function renderSonae(main, ctx) {
         row({ href: '#/vault', title: '安心ボックス', sub: box ? 'パスワードをしまってあります' : 'パスワード・スマホの番号' }),
         row({ href: '#/digital', title: 'デジタル', sub: digital ? `サービス ${digital}件` : 'スマホ・ネットのサービス' }),
         row({ href: '#/letters', title: '手紙', sub: letters ? `${letters}通` : null }))),
+    h('section', { class: 'group', 'aria-labelledby': 'lv3-title' },
+      heading('lv3-title', 'レベル3　法的に有効な遺言'),
+      h('ul', { class: 'group-body list' },
+        row({ href: '#/will', id: 'lv3-link', title: '遺言書を作る', sub: willSub }))),
     h('section', { class: 'group', 'aria-labelledby': 'give-title' },
       heading('give-title', '渡す・見せる'),
       h('ul', { class: 'group-body list' },
