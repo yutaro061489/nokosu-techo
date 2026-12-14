@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>左のメニューのアイコン 3案｜ネクスト手帖</title>
+<style>
+  :root { --bg: #fdfbf7; --label: #1a2e49; --label-2: #56657a; --tint: #5195c4; --tint-text: #2a6a98; --btn: #3078aa; --wash: #e6f0f8; --sep: #e2e0d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, "Yu Gothic UI", "Meiryo", sans-serif; font-size: 17px; line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; }
+  .lead { margin: 0 0 28px; color: var(--label-2); }
+  .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 900px) { .opts { grid-template-columns: 1fr; } }
+  .opt { background: #fff; border-radius: 20px; padding: 18px 16px 20px; box-shadow: inset 0 0 0 1px var(--sep); display: grid; gap: 14px; align-content: start; }
+  .opt.rec { box-shadow: inset 0 0 0 2.5px var(--btn); }
+  .opt h2 { margin: 0; font-size: 1.2rem; }
+  .rec-tag { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--btn); color: #fff; font-size: 0.88rem; vertical-align: 2px; }
+  .opt p { margin: 0; color: var(--label-2); }
+  .side { background: var(--bg); border-radius: 14px; padding: 10px 8px; }
+  .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .item { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  /* 案A：丸の中 */
+  .a .ring { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--wash); color: var(--tint-text); flex: none; }
+  .a .ring svg { width: 20px; height: 20px; }
+  .a .on { font-weight: 700; }
+  .a .on .ring { background: var(--btn); color: #fff; }
+  /* 案B：文字だけ */
+  .b .item { min-height: 44px; padding-left: 16px; position: relative; }
+  .b .main3 .item { font-size: 1.08rem; font-weight: 700; }
+  .b .rule { height: 1px; background: var(--sep); margin: 8px 10px; }
+  .b .on { background: var(--wash); }
+  .b .on::before { content: ""; position: absolute; left: 4px; top: 10px; bottom: 10px; width: 4px; border-radius: 4px; background: var(--btn); }
+  /* 案C：線だけ・いまの所だけ青い丸 */
+  .c .item svg { color: var(--tint-text); width: 24px; height: 24px; margin: 0 6px; }
+  .c .on { font-weight: 700; }
+  .c .on .dot { width: 36px; height: 36px; border-radius: 50%; background: var(--btn); display: grid; place-items: center; }
+  .c .on .dot svg { color: #fff; margin: 0; width: 20px; height: 20px; }
+  /* スマホの下のタブ */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--sep); padding: 6px 4px; }
+  .tab { display: grid; justify-items: center; gap: 2px; font-size: 0.82rem; color: var(--label-2); padding: 4px 0; }
+  .tab .ic { width: 52px; height: 32px; border-radius: 999px; display: grid; place-items: center; color: var(--tint-text); }
+  .tab.on { color: var(--tint-text); font-weight: 700; }
+  .a .tab.on .ic, .c .tab.on .ic { background: var(--btn); color: #fff; }
+  .b .tab { padding: 10px 0; font-size: 0.95rem; }
+  .b .tab.on span { background: var(--wash); border-radius: 999px; padding: 4px 12px; }
+  .cap { font-size: 0.9rem; color: var(--label-2); margin: -6px 0 0; }
+  .note { margin-top: 28px; padding: 16px 18px; border-radius: 16px; background: var(--wash); }
+  .note h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .note ul { margin: 0; padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>左のメニューのアイコン　3案</h1>
+  <p class="lead">細い線の小さなアイコンをやめて、形をそろえる案です。絵がらも、わかりやすいものに描き直しました（これから＝旗、備え＝傘、安心ボックス＝錠前、ご家族の方へ＝家、設定＝つまみ）。</p>
+
+  <div class="opts">
+    <section class="opt a rec">
+      <h2>案A　丸の中<span class="rec-tag">おすすめ</span></h2>
+      <p>どのアイコンも同じ大きさの丸に入れる。いまいる所は青い丸に白い線。押せる所がはっきりします。</p>
+      <div class="side"><ul id="list-a"></ul></div>
+      <div class="tabs" id="tabs-a"></div>
+      <p class="cap">スマホでは、下のタブも同じ絵がら。いまの所だけ青い丸。</p>
+    </section>
+
+    <section class="opt b">
+      <h2>案B　文字だけ</h2>
+      <p>アイコンをなくし、よく使う3つを大きめの文字に。いまいる所は左に青い線。いちばんすっきりします。</p>
+      <div class="side"><ul id="list-b"></ul></div>
+      <div class="tabs" id="tabs-b"></div>
+      <p class="cap">スマホの下のタブも文字だけ。</p>
+    </section>
+
+    <section class="opt c">
+      <h2>案C　線だけ、いまの所だけ丸</h2>
+      <p>ふだんは少し太い線のアイコンだけ。いまいる所だけ青い丸に入る。今に近く、目立ちすぎません。</p>
+      <div class="side"><ul id="list-c"></ul></div>
+      <div class="tabs" id="tabs-c"></div>
+      <p class="cap">スマホの下のタブも同じ。</p>
+    </section>
+  </div>
+
+  <div class="note">
+    <h2>見本の版（/next/）には、案A を入れてあります</h2>
+    <ul>
+      <li>ほかの案がよければ、すぐに入れ替えます。</li>
+      <li>どの案も、文字の大きさ・押す所の広さ（44px 以上）は変えません。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const P = {
+  flag: 'M6 20.5V4M6 4.5h11l-2.2 3.75L17 12H6',
+  umbrella: 'M3.5 12a8.5 8.5 0 0 1 17 0zM12 3.5V2.5M12 12v6a2.2 2.2 0 0 1-4.4 0',
+  notebook: 'M7 3.5h10.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 7 3.5zM9.5 3.5v17M12.5 8.5h3.5',
+  lock: 'M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5M5.5 10.5h13v10h-13zM12 14.3v2.4',
+  phone: 'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM10.5 18h3',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  letter: 'M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5',
+  house: 'M3.5 11.5 12 4.5l8.5 7M6 9.8V20h12V9.8M10 20v-5.5h4V20',
+  print: 'M7 9V3.5h10V9M7 17.5H4.5v-7A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.5v7H17M7 14h10v6.5H7z',
+  sliders: 'M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9M15 5.5v4M9 14.5v4',
+  help: 'M9.4 9.2a2.6 2.6 0 1 1 3.6 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+};
+const NAV = [['flag', 'これから'], ['umbrella', '備え'], ['notebook', '手帖'], ['lock', '安心ボックス'], ['phone', 'デジタル'], ['eye', '見せ方'], ['letter', '手紙'], ['house', 'ご家族の方へ'], ['print', '印刷・控え'], ['sliders', '設定'], ['help', '使い方']];
+const TABS = [['flag', 'これから'], ['umbrella', '備え'], ['house', 'ご家族へ'], ['menu', 'メニュー']];
+const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+document.getElementById('list-a').innerHTML = NAV.map(([n, t], i) => `<li class="item${i === 0 ? ' on' : ''}"><span class="ring">${svg(n)}</span>${t}</li>`).join('');
+document.getElementById('list-c').innerHTML = NAV.map(([n, t], i) => `<li class="item${i === 0 ? ' on' : ''}">${i === 0 ? `<span class="dot">${svg(n)}</span>` : svg(n)}${t}</li>`).join('');
+const main3 = ['これから', '備え', 'ご家族の方へ'];
+document.getElementById('list-b').innerHTML = `<div class="main3">${main3.map((t, i) => `<li class="item${i === 0 ? ' on' : ''}">${t}</li>`).join('')}</div><li class="rule" aria-hidden="true"></li>`
+  + NAV.filter(([, t]) => !main3.includes(t)).map(([, t]) => `<li class="item">${t}</li>`).join('');
+for (const k of ['a', 'c']) document.getElementById(`tabs-${k}`).innerHTML = TABS.map(([n, t], i) => `<div class="tab${i === 0 ? ' on' : ''}"><span class="ic">${svg(n)}</span>${t}</div>`).join('');
+document.getElementById('tabs-b').innerHTML = TABS.map(([, t], i) => `<div class="tab${i === 0 ? ' on' : ''}"><span>${t}</span></div>`).join('');
+</script>
+</body>
+</html>

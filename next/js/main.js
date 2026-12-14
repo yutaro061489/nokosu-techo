@@ -23,24 +23,24 @@ import { setupPwa } from './pwa.js';
 import { lockAvailable, showLock } from './lock.js';
 
 const NAV = [
-  { route: 'home', label: 'これから', icon: 'home' },
-  { route: 'sonae', label: '備え', icon: 'shield' },
-  { route: 'note', label: '手帖', icon: 'book' },
-  { route: 'vault', label: '安心ボックス', icon: 'key' },
+  { route: 'home', label: 'これから', icon: 'flag' },
+  { route: 'sonae', label: '備え', icon: 'umbrella' },
+  { route: 'note', label: '手帖', icon: 'notebook' },
+  { route: 'vault', label: '安心ボックス', icon: 'lock' },
   { route: 'digital', label: 'デジタル', icon: 'phone' },
   { route: 'disclosure', label: '見せ方', icon: 'eye' },
   { route: 'letters', label: '手紙', icon: 'letter' },
-  { route: 'navi', label: 'ご家族の方へ', icon: 'people' },
+  { route: 'navi', label: 'ご家族の方へ', icon: 'house' },
   { route: 'export', label: '印刷・控え', icon: 'print' },
-  { route: 'settings', label: '設定', icon: 'gear' },
-  { route: 'guide', label: '使い方', icon: 'help' },
+  { route: 'settings', label: '設定', icon: 'sliders' },
+  { route: 'guide', label: '使い方', icon: 'question' },
 ];
 
 // スマホ幅の下部タブバー（残りは「メニュー」から開く）
 const TABS = [
-  { route: 'home', label: 'これから', icon: 'home', aria: 'これからの目標' },
-  { route: 'sonae', label: '備え', icon: 'shield' },
-  { route: 'navi', label: 'ご家族へ', icon: 'people', aria: 'ご家族の方へ（もしものとき）' },
+  { route: 'home', label: 'これから', icon: 'flag', aria: 'これからの目標' },
+  { route: 'sonae', label: '備え', icon: 'umbrella' },
+  { route: 'navi', label: 'ご家族へ', icon: 'house', aria: 'ご家族の方へ（もしものとき）' },
 ];
 
 const store = createStore(DEMO_MODE ? `${STORAGE_KEY}-${DEMO_STORE}` : STORAGE_KEY);
@@ -139,7 +139,7 @@ if (!store.persistent) {
 // ── メニュー ──
 function buildNav() {
   navList.replaceChildren(...NAV.map((n) => h('li', null,
-    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route } }, icon(n.icon), h('span', { text: n.label })))));
+    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route } }, h('span', { class: 'nav-ring', 'aria-hidden': 'true' }, icon(n.icon)), h('span', { text: n.label })))));
   tabLinks.replaceChildren(...TABS.map((t) => h('a', {
     class: 'tab', href: `#/${t.route}`, dataset: { route: t.route }, 'aria-label': t.aria || null,
   }, h('span', { class: 'tab-icon' }, icon(t.icon)), h('span', { class: 'tab-label', text: t.label }))));

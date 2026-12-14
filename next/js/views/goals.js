@@ -59,7 +59,7 @@ function undoBar(main, text, onUndo) {
 }
 
 // ───────── ホーム：これからの目標 ─────────
-// 上は「次の一歩」のスライド（写真の上に大きく。数秒ごとに次の目標へ自動で切り替わる）、
+// 上は「次の一歩」のスライド（写真の上に大きく。6秒ごとに次の目標へ自動で切り替わる）、
 // 下は目標の写真の表紙を2列で。2026-12-12 にユーザーが選んだ（案1＋案2、SouSou の色、スライドショー、写真の表紙）
 
 const KIND_ORDER = GOAL_KINDS.map((k) => k.id);
@@ -70,7 +70,6 @@ const DOTS_MAX = 8;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let heroGoalId = null;         // いま見ているスライドの目標（描き直しても同じ目標から）
 let showTimer = null;
-let showStopped = null;        // 「止める」「動かす」を押したら true / false。押していなければ null（動きを減らす設定なら止めておく）
 
 /** 写真（なければ SouSou の青の面）。飾りなので読み上げない */
 function coverImage(goal, cls, first = false) {
@@ -141,17 +140,18 @@ function nextShow(main, ctx, list) {
     onclick: () => { go(i, true); },
   })) : [];
   const count = n > DOTS_MAX ? h('span', { class: 'show-count' }) : null;
-  const stopBtn = n > 1 ? h('button', { type: 'button', class: 'show-stop', id: 'show-stop' }) : null;
   const section = h('section', { class: 'show', 'aria-labelledby': 'show-title' },
     h('h2', { class: 'visually-hidden', id: 'show-title', text: '次の一歩' }),
     track,
-    n > 1 ? h('div', { class: 'show-ctrl' }, h('div', { class: 'show-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' }, dots, count), stopBtn) : null);
+    n > 1 ? h('div', { class: 'show-ctrl' }, h('div', { class: 'show-dots', role: 'group', 'aria-label': 'ほかの目標の次の一歩' }, dots, count)) : null);
 
   // ── 自動で切り替える ──
+  // 「止める」ボタンは置かない（2026-12-14 ユーザーの判断）。触っている間・カーソルがある間は動かさず、
+  // 端末で「動きを減らす」にしている人には自動で切り替えない
   let cur = 0;
   let lastTouch = Date.now();
   let hold = false;
-  const stopped = () => (showStopped ?? reduceMotion.matches);
+  const stopped = () => reduceMotion.matches;
   const mark = (i) => {
     cur = i;
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
@@ -164,13 +164,6 @@ function nextShow(main, ctx, list) {
     mark(i);
     if (byUser) lastTouch = Date.now();
   }
-  const paintStop = () => {
-    if (!stopBtn) return;
-    stopBtn.textContent = stopped() ? '動かす' : '止める';
-    stopBtn.setAttribute('aria-label', stopped() ? 'スライドを自動で動かす' : 'スライドの自動の切り替えを止める');
-  };
-  if (stopBtn) stopBtn.addEventListener('click', () => { showStopped = !stopped(); lastTouch = Date.now(); paintStop(); });
-  paintStop();
   let raf = 0;
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(raf);
