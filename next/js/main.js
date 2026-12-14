@@ -22,25 +22,27 @@ import { renderRead } from './views/read.js';
 import { setupPwa } from './pwa.js';
 import { lockAvailable, showLock } from './lock.js';
 
+// メニューはアイコンを使わず文字だけ（案B、2026-12-14 ユーザーの判断）。
+// よく使う3つ（main）を上に大きめの文字で置き、線で区切ってから残りを並べる。
 const NAV = [
-  { route: 'home', label: 'これから', icon: 'flag' },
-  { route: 'sonae', label: '備え', icon: 'umbrella' },
-  { route: 'note', label: '手帖', icon: 'notebook' },
-  { route: 'vault', label: '安心ボックス', icon: 'lock' },
-  { route: 'digital', label: 'デジタル', icon: 'phone' },
-  { route: 'disclosure', label: '見せ方', icon: 'eye' },
-  { route: 'letters', label: '手紙', icon: 'letter' },
-  { route: 'navi', label: 'ご家族の方へ', icon: 'house' },
-  { route: 'export', label: '印刷・控え', icon: 'print' },
-  { route: 'settings', label: '設定', icon: 'sliders' },
-  { route: 'guide', label: '使い方', icon: 'question' },
+  { route: 'home', label: 'これから', main: true },
+  { route: 'sonae', label: '備え', main: true },
+  { route: 'navi', label: 'ご家族の方へ', main: true },
+  { route: 'note', label: '手帖' },
+  { route: 'vault', label: '安心ボックス' },
+  { route: 'digital', label: 'デジタル' },
+  { route: 'disclosure', label: '見せ方' },
+  { route: 'letters', label: '手紙' },
+  { route: 'export', label: '印刷・控え' },
+  { route: 'settings', label: '設定' },
+  { route: 'guide', label: '使い方' },
 ];
 
-// スマホ幅の下部タブバー（残りは「メニュー」から開く）
+// スマホ幅の下部タブバー（残りは「メニュー」から開く）。こちらも文字だけ
 const TABS = [
-  { route: 'home', label: 'これから', icon: 'flag', aria: 'これからの目標' },
-  { route: 'sonae', label: '備え', icon: 'umbrella' },
-  { route: 'navi', label: 'ご家族へ', icon: 'house', aria: 'ご家族の方へ（もしものとき）' },
+  { route: 'home', label: 'これから', aria: 'これからの目標' },
+  { route: 'sonae', label: '備え' },
+  { route: 'navi', label: 'ご家族へ', aria: 'ご家族の方へ（もしものとき）' },
 ];
 
 const store = createStore(DEMO_MODE ? `${STORAGE_KEY}-${DEMO_STORE}` : STORAGE_KEY);
@@ -138,12 +140,11 @@ if (!store.persistent) {
 
 // ── メニュー ──
 function buildNav() {
-  navList.replaceChildren(...NAV.map((n) => h('li', null,
-    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route } }, h('span', { class: 'nav-ring', 'aria-hidden': 'true' }, icon(n.icon)), h('span', { text: n.label })))));
+  navList.replaceChildren(...NAV.map((n) => h('li', { class: n.main ? 'nav-item nav-item-main' : 'nav-item' },
+    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route }, text: n.label }))));
   tabLinks.replaceChildren(...TABS.map((t) => h('a', {
     class: 'tab', href: `#/${t.route}`, dataset: { route: t.route }, 'aria-label': t.aria || null,
-  }, h('span', { class: 'tab-icon' }, icon(t.icon)), h('span', { class: 'tab-label', text: t.label }))));
-  menuBtn.querySelector('.menu-icon-slot').replaceChildren(icon('menu'));
+  }, h('span', { class: 'tab-label', text: t.label }))));
 }
 
 // メニューを開いている間は、後ろの画面を操作・読み上げの対象から外す
@@ -154,7 +155,6 @@ function setMenu(open) {
   for (const el of BEHIND_MENU) el.inert = open;
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.querySelector('.menu-toggle-label').textContent = open ? '閉じる' : 'メニュー';
-  menuBtn.querySelector('.menu-icon-slot').replaceChildren(icon(open ? 'close' : 'menu'));
   if (open) navList.querySelector('a')?.focus();
 }
 menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
@@ -216,7 +216,11 @@ const ctx = {
   notFound,
   applySettings,
   rerender: (focusSelector) => render({ focusSelector }),
+  // 次に画面を描き終えたあとで fn を呼ぶ（移った先の画面に「取り消す」を出すときなど。
+  // 画面遷移の動きがあると描くのが少し遅れるので、決まった時間を待つのではなく、描き終わりを待つ）
+  afterNextRender: (fn) => { afterRender.push(fn); },
 };
+const afterRender = [];
 
 // ── 画面遷移の動き（View Transitions）──
 // 同じタブの中で深くなれば forward、浅くなれば back、別のタブなら tab。同じ画面の描き直しでは動かさない
@@ -348,6 +352,7 @@ function renderPage({ focusSelector } = {}) {
     }
   }
   lastRouteKey = routeKey;
+  for (const fn of afterRender.splice(0)) fn();
 }
 
 window.addEventListener('hashchange', () => render());

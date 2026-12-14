@@ -498,16 +498,15 @@ export function renderGoal(main, ctx, id) {
       const index = list.findIndex((x) => x.id === id);
       const removed = list[index];
       store.update((s) => { s.goals = s.goals.filter((x) => x.id !== id); }, { immediate: true });
-      window.location.replace('#/home');
-      // ホームに移ってから「取り消す」を出す
-      window.setTimeout(() => {
-        const m = document.getElementById('main');
-        undoBar(m, `「${removed.title}」を消しました`, () => {
+      // ホームを描き終えてから「取り消す」を出す（先に出すと、ホームを描くときに消えてしまう）
+      ctx.afterNextRender(() => {
+        undoBar(document.getElementById('main'), `「${removed.title}」を消しました`, () => {
           store.update((s) => { s.goals.splice(Math.min(index, s.goals.length), 0, removed); }, { immediate: true });
           ctx.rerender();
           announce('元に戻しました');
         });
-      }, 50);
+      });
+      window.location.replace('#/home');
     },
   });
 

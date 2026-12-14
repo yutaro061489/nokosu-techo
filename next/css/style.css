@@ -230,9 +230,7 @@ body.has-back .brand { display: none; }
   color: var(--label); text-decoration: none; border-radius: 10px;
 }
 .nav-link:hover { background: var(--press); text-decoration: none; }
-.nav-link .icon { color: var(--tint); width: 1.35em; height: 1.35em; }
 .nav-link[aria-current="page"] { background: var(--tint); color: #fff; font-weight: 600; }
-.nav-link[aria-current="page"] .icon { color: #fff; }
 .sidenav-legal { margin: 16px 12px 0; font-size: 0.82rem; color: var(--label-2); line-height: 1.5; }
 
 .footer {
@@ -267,11 +265,8 @@ body.is-step .footer { padding-bottom: 8rem; }
     font-size: clamp(12px, 0.72rem, 16px); font-weight: 600; line-height: 1.2;
   }
   .tab:hover { text-decoration: none; }
-  .tab-icon { display: inline-grid; place-items: center; height: 28px; }
-  .tab-icon .icon { width: 26px; height: 26px; stroke-width: 1.8; }
   .tab-label { white-space: nowrap; }
   .tab[aria-current="page"], .tab.is-current, .menu-toggle[aria-expanded="true"] { color: var(--tint-text); }
-  .tab[aria-current="page"] .icon, .tab.is-current .icon { stroke-width: 2.5; }
 
   body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); }
   body.is-step { padding-bottom: 0; }
@@ -1097,19 +1092,12 @@ body { line-height: 1.6; letter-spacing: 0.02em; }
 .list-row-title { font-weight: 600; }
 
 /* ── メニュー（PC のサイドバー・スマホのシート）とタブバー ── */
-.nav-link .icon { color: var(--tint-text); }
 .nav-link[aria-current="page"] { background: var(--tint-wash); color: var(--on-tint); font-weight: 700; }
-.nav-link[aria-current="page"] .icon { color: var(--on-tint); }
 @media (max-width: 959px) {
   .shell { padding: 0 20px; }
   .tabbar { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 0.5px solid var(--sep); }
   .tab { color: var(--tab-text); font-weight: 600; }
-  .tab-icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; }
-  .tab-icon::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: transparent; transition: background-color var(--dur-1) var(--ease-out); }
-  .tab-icon .icon { position: relative; }
   .tab[aria-current="page"], .tab.is-current, .menu-toggle[aria-expanded="true"] { color: var(--on-tint); font-weight: 700; }
-  .tab[aria-current="page"] .tab-icon::before, .tab.is-current .tab-icon::before, .menu-toggle[aria-expanded="true"] .tab-icon::before { background: var(--tint-wash); }
-  .tab:active .tab-icon::before { background: var(--fill); }
   .sidenav { background: var(--cell-2); border-radius: var(--r-hero); box-shadow: var(--shadow-float), 0 0 0 100vmax var(--dim); }
 }
 
@@ -1309,8 +1297,6 @@ html:active-view-transition { overflow-x: clip; }
 .feature-card { aspect-ratio: 16 / 7; max-height: 220px; width: 100%; }
 /* 今日の1問のボタンは同じ幅で並べる */
 .today .today-actions .btn { flex: 1 1 10rem; }
-/* メニューを開いている間は、タブの印は「閉じる」だけ */
-body.menu-open .tab[aria-current="page"] .tab-icon::before { background: transparent; }
 /* 期限切れのしるしは塗りをやめ、淡い赤に（「！」があるので色だけに頼らない） */
 .tag-overdue { background: var(--red-wash); color: var(--red-text); }
 .navi-group-due { display: inline-flex; align-items: center; gap: 8px; }
@@ -1563,7 +1549,7 @@ body.is-locked .skip-link { display: none; }
 .skip-link, .skip-link:focus,
 .btn-primary, .btn-primary:hover, .dialog-actions .btn-primary,
 .guide-num, .today-saved-mark { color: #fff; }
-.tab[aria-current="page"], .tab.is-current, .nav-link[aria-current="page"], .nav-link[aria-current="page"] .icon { color: var(--tint-text); }
+.tab[aria-current="page"], .tab.is-current, .nav-link[aria-current="page"] { color: var(--tint-text); }
 .choice:has(input[type="checkbox"]:checked)::after {
   background: var(--btn-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 72% no-repeat;
 }
@@ -1661,22 +1647,26 @@ body:has(main[data-route="home"]) .appbar { background: rgba(228, 239, 248, 0.88
 .cover-pick-more .btn.is-on, .cover-pick-more [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn-fill); }
 .cover-pick-more label.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* ══ 2026-12-14 左のメニュー：アイコンを同じ大きさの丸に入れる（案A）。いまいる所は青い丸に白い線 ══ */
-.nav-ring { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff; color: var(--tint-text); box-shadow: inset 0 0 0 1.5px #c9dbea;
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
-.nav-link { gap: 12px; }
-.nav-link .nav-ring .icon { width: 20px; height: 20px; color: inherit; stroke-width: 1.9; }
-.nav-link[aria-current="page"] { background: transparent; color: var(--label); font-weight: 700; }
-.nav-link[aria-current="page"] .nav-ring { background: var(--btn-fill); color: #fff; box-shadow: none; }
-.nav-link[aria-current="page"] .nav-ring .icon { color: #fff; }
-.nav-link:hover .nav-ring { background: var(--tint-wash); }
-.nav-link[aria-current="page"]:hover .nav-ring { background: var(--btn-fill-hover); }
+/* ══ 2026-12-14 左のメニュー・下のタブ：アイコンを使わず文字だけ（案B）。
+   よく使う3つ（これから・備え・ご家族の方へ）を上に大きめの文字で。いまいる所は淡い青の地と、左の青い線 ══ */
+.nav-link { position: relative; padding: 6px 12px 6px 20px; }
+.nav-item-main .nav-link { font-size: 1.08rem; font-weight: 700; }
+.nav-item-main + .nav-item:not(.nav-item-main)::before { content: ""; display: block; height: 1px; margin: 8px 12px; background: var(--sep); }
+.nav-link:hover { background: var(--press); }
+/* 地はすけた青にして、クリームの地でも「これから」「備え」の空色の地でも見えるようにする */
+.nav-link[aria-current="page"], .nav-link[aria-current="page"]:hover { background: rgba(48, 120, 170, 0.14); color: var(--label); font-weight: 700; }
+.nav-link[aria-current="page"]::before { content: ""; position: absolute; left: 6px; top: 11px; bottom: 11px; width: 4px; border-radius: 4px; background: var(--btn-fill); }
 @media (max-width: 959px) {
-  .tab[aria-current="page"] .tab-icon::before, .tab.is-current .tab-icon::before, .menu-toggle[aria-expanded="true"] .tab-icon::before { background: var(--btn-fill); }
-  .tab[aria-current="page"] .tab-icon .icon, .tab.is-current .tab-icon .icon, .menu-toggle[aria-expanded="true"] .tab-icon .icon { color: #fff; }
-  .tab .tab-icon .icon { stroke-width: 1.9; }
+  .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tab { gap: 0; font-size: clamp(15px, 0.95rem, 17px); font-weight: 600; }
+  .tab-label { padding: 7px 10px; border-radius: 999px; transition: background-color var(--dur-1) var(--ease-out); }
+  .tab[aria-current="page"] .tab-label, .tab.is-current .tab-label, .menu-toggle[aria-expanded="true"] .tab-label { background: var(--tint-wash); color: var(--label); font-weight: 800; }
+  .tab:active .tab-label { background: var(--fill); }
+  /* メニューを開いている間は、印は「閉じる」だけ */
+  body.menu-open .tab[aria-current="page"] .tab-label { background: transparent; font-weight: 600; }
 }
-@media (prefers-reduced-motion: reduce) { .nav-ring { transition: none; } }
+@media (max-width: 359px) { .tab-label { padding: 7px 5px; } }
+@media (prefers-reduced-motion: reduce) { .tab-label { transition: none; } }
 
 /* ══ 2026-12-14 備え：3つの段を写真の帯つきのカードに。上は「これから」と同じ淡い空色 ══ */
 body:has(main[data-route="sonae"]) { background: linear-gradient(180deg, #e4eff8 0, #eef4f9 280px, var(--bg) 560px) no-repeat, var(--bg); }
