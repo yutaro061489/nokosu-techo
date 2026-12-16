@@ -1693,9 +1693,9 @@ body.is-locked .skip-link { display: none; }
    ・見出しの書体：Windows は BIZ UDPゴシック（読みやすさのために作られた書体。Windows 10 以降に入っている）、
      Mac・iPhone はヒラギノ角ゴ。本文はいままでどおり
    ・これから・備えの見出しは大きく。進めた一歩は太い黄色い棒（開いたときに伸びる）
-   ・パソコン：四角い紺の面は置かない。見出し・スライド・カードの端をそろえる
-   ・スマホ：上を紺の帯にして端から端まで（上のバーも紺）。スライドは帯のすぐ下、備えは1つめの段が帯に重なる
-   ・見出しは手帖に引く蛍光ペンのような黄色の線。スマホでは目標の表紙を本棚のように段違いに */
+   ・四角い紺の面・重なり・表紙の段違いは置かない（ずれて見えるため。12/16 ユーザーの判断で、スマホもパソコンと同じ）。
+     見出し・カードの端をそろえる
+   ・見出しは手帖に引く蛍光ペンのような黄色の線 */
 :root { --font-head: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font-ui); }
 .page-title, .show-step, .goal-group-title, .lv-title, .lv-num, .cover-title, .top-stage-num { font-family: var(--font-head); }
 .page-head.top-stage { display: grid; gap: 0; margin: 4px 0 26px; }
@@ -1717,18 +1717,4 @@ main:has(.top-stage) .goal-group-title { width: fit-content; padding: 0 6px; mar
 .lv-num { position: absolute; right: 16px; bottom: -0.16em; font-size: clamp(6.5rem, 28vw, 9rem); font-weight: 800; line-height: 1;
   color: #fff; opacity: 0.94; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); pointer-events: none; }
 .lv-title { padding-right: clamp(5.5rem, 24vw, 7.5rem); }
-/* スマホ */
-@media (max-width: 599px) {
-  .page-head.top-stage { position: relative; margin: -8px -20px 0; padding: 22px 20px 26px; background: #1a2e49; color: #fff; }
-  .top-stage .page-title, .top-stage-num { color: #fff; }
-  .top-stage-bar { background: rgba(255, 255, 255, 0.16); }
-  .page-head.top-stage:has(+ .lv-card) { padding-bottom: 76px; }
-  .top-stage + .lv-card { position: relative; margin-top: -50px; }
-  body:has(main .top-stage) .appbar { background: #1a2e49; border-bottom-color: transparent; }
-  body:has(main .top-stage) .appbar .tool-btn, body:has(main .top-stage) .appbar-title, body:has(main .top-stage) .nav-back { color: #fff; }
-  body:has(main .top-stage) .save-status { color: rgba(255, 255, 255, 0.82); }
-  body:has(main .top-stage) .save-status[data-state="saved"]::before { color: var(--sun); }
-  .cover-grid { padding-bottom: 28px; row-gap: 16px; }
-  .cover-grid > li:nth-child(2n) { transform: translateY(28px); }
-}
 @media (prefers-reduced-motion: reduce) { .top-stage-fill { animation: none; } }
