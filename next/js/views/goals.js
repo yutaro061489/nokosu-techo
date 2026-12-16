@@ -152,8 +152,19 @@ function nextShow(main, ctx, list) {
   let lastTouch = Date.now();
   let hold = false;
   const stopped = () => reduceMotion.matches;
+  // いま見えているスライドに is-on を付ける。写真は付いた時から寄っていく（CSS の show-zoom）。
+  // 前のスライドは、流れて見えなくなってから外す（見えている間に写真が戻って跳ねないように）
+  let on = -1;
+  const light = (i) => {
+    if (i === on || !slides[i]) return;
+    const prev = slides[on];
+    on = i;
+    slides[i].classList.add('is-on');
+    if (prev) window.setTimeout(() => { if (prev !== slides[on]) prev.classList.remove('is-on'); }, 900);
+  };
   const mark = (i) => {
     cur = i;
+    light(i);
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
     if (count) count.textContent = `${i + 1} / ${n}`;
     const id = slides[i]?.dataset.goal;

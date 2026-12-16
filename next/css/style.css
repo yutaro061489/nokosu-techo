@@ -1561,23 +1561,33 @@ body.is-locked .skip-link { display: none; }
 body:has(main[data-route="home"]) { background: linear-gradient(180deg, #e4eff8 0, #eef4f9 280px, var(--bg) 560px) no-repeat, var(--bg); }
 body:has(main[data-route="home"]) .appbar { background: rgba(228, 239, 248, 0.88); }
 
-/* ── 次の一歩のスライド（写真の上に大きく。数秒ごとに自動で切り替わる）── */
+/* ── 次の一歩のスライド（写真の上に大きく。数秒ごとに自動で切り替わる）──
+   2026-12-16「迫力に欠ける。ズームインもしっかり」：画面の6割ほどの高さに。スマホでは端から端まで。
+   写真は出たときから 1.24 倍までしっかり寄っていく（1枚ごとに寄る向きを変える） */
 .show { margin: 0 0 32px; }
+@media (max-width: 599px) {
+  .show { margin-inline: -20px; }
+  .show .show-track { border-radius: 0; box-shadow: none; }
+}
 .show-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-hero); scrollbar-width: none;
   overscroll-behavior-x: contain; box-shadow: 0 10px 28px rgba(26, 46, 73, 0.18); background: #1a2e49; }
 .show-track::-webkit-scrollbar { display: none; }
 .show-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden;
-  min-height: clamp(21rem, 78vw, 26rem); display: flex; align-items: flex-end; color: #fff; }
-.show-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 40%;
-  animation: show-drift 14s ease-in-out infinite alternate; }
-.show-img.is-plain { background: linear-gradient(135deg, #5195c4, #2a6a98); animation: none; }
-@keyframes show-drift { from { transform: scale(1); } to { transform: scale(1.08); } }
-.show-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 30%, rgba(16, 30, 48, 0.55) 58%, rgba(16, 30, 48, 0.86) 100%); }
-.show-body { position: relative; display: grid; gap: 8px; width: 100%; padding: 22px 20px 20px; }
+  min-height: max(22rem, min(62svh, 36rem)); display: flex; align-items: flex-end; color: #fff; }
+.show-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--zx) var(--zy); }
+.show-slide:nth-child(4n+1) { --zx: 30%; --zy: 35%; --px: 2%; --py: 1.5%; }
+.show-slide:nth-child(4n+2) { --zx: 70%; --zy: 40%; --px: -2%; --py: 1%; }
+.show-slide:nth-child(4n+3) { --zx: 50%; --zy: 65%; --px: 0%; --py: -2%; }
+.show-slide:nth-child(4n+4) { --zx: 40%; --zy: 50%; --px: 2.5%; --py: 0%; }
+.show-slide.is-on .show-img { animation: show-zoom 7.5s cubic-bezier(0.3, 0.2, 0.4, 1) both; will-change: transform; }
+.show-img.is-plain, .show-slide.is-on .show-img.is-plain { background: linear-gradient(135deg, #5195c4, #2a6a98); animation: none; }
+@keyframes show-zoom { from { transform: scale(1.02); } to { transform: scale(1.24) translate(var(--px), var(--py)); } }
+.show-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 38%, rgba(16, 30, 48, 0.5) 62%, rgba(16, 30, 48, 0.88) 100%); }
+.show-body { position: relative; display: grid; gap: 10px; width: 100%; padding: 28px 24px 24px; }
 .show-label { justify-self: start; margin: 0; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #1a2e49;
   font-weight: 700; font-size: max(0.9rem, 15px); }
-.show-step { margin: 2px 0 0; font-size: 1.75rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
-.show-goal { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.show-step { margin: 2px 0 0; font-size: clamp(2rem, 8.5vw, 2.75rem); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4); }
+.show-goal { margin: 0 0 6px; font-size: 1.08rem; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .show-goal a { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .show-num { font-variant-numeric: tabular-nums; font-weight: 700; }
 .show-btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: var(--r-btn);
@@ -1595,7 +1605,7 @@ body:has(main[data-route="home"]) .appbar { background: rgba(228, 239, 248, 0.88
 .show-dot:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 999px; }
 .show-count { font-weight: 700; color: var(--label-2); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
-  .show-img { animation: none; }
+  .show-img, .show-slide.is-on .show-img { animation: none; }
   .show-dot::before { transition: none; }
   .show-btn:active { transform: none; }
 }
@@ -1629,6 +1639,10 @@ body:has(main[data-route="home"]) .appbar { background: rgba(228, 239, 248, 0.88
 .goal-banner { position: relative; margin: 4px 0 18px; display: flex; justify-content: flex-end; }
 .goal-banner.has-photo { aspect-ratio: 16 / 8; border-radius: var(--r-group); overflow: hidden; background: #1a2e49; align-items: flex-end; }
 .goal-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 目標の画面と備えの写真も、開いたときにゆっくり寄っていく（1回だけ。12秒で止まる）2026-12-16 */
+.goal-banner-img, .lv-img { animation: photo-push 12s cubic-bezier(0.3, 0.2, 0.4, 1) both; transform-origin: 50% 45%; }
+@keyframes photo-push { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .goal-banner-img, .lv-img { animation: none; } }
 .goal-cover-change { position: relative; min-height: 44px; padding: 0 18px; border: 2px solid var(--tint); border-radius: 999px; background: #fff; color: var(--tint-text);
   font: inherit; font-weight: 700; cursor: pointer; }
 .goal-banner.has-photo .goal-cover-change { margin: 12px; border-color: #fff; color: #1a2e49; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
