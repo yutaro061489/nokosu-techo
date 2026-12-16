@@ -5,7 +5,6 @@ import { h, append, clear, icon, announce, confirmDialog, SHARE_MODE, DEMO_MODE,
 import { createEmptyState, STORAGE_KEY } from './logic.js';
 import { demoState, isDemoSample } from './demo.js';
 import { pageHead } from './components.js';
-import { FONT_SIZES } from './views/settings.js';
 import { renderGoals, renderGoal, renderGoalNew } from './views/goals.js';
 import { renderSonae } from './views/sonae.js';
 import { renderVault, closeVault } from './views/vault.js';
@@ -50,7 +49,6 @@ const main = document.getElementById('main');
 const navList = document.getElementById('nav-list');
 const tabLinks = document.getElementById('tab-links');
 const menuBtn = document.getElementById('menu-toggle');
-const fontBtn = document.getElementById('font-toggle');
 const saveStatus = document.getElementById('save-status');
 const banner = document.getElementById('storage-banner');
 const appbar = document.getElementById('appbar');
@@ -86,25 +84,10 @@ function updateAppbar(title) {
   }
 }
 
-// ── 文字の大きさ ──
+// ── 文字の大きさ（変えるのは「設定」の画面。右上のボタンは 2026-12-17 にやめた）──
 function applySettings() {
-  const size = store.state.settings.fontSize;
-  document.documentElement.dataset.font = size;
-  const label = FONT_SIZES.find((f) => f.value === size)?.label || '標準';
-  fontBtn.querySelector('.font-toggle-value').textContent = label;
-  fontBtn.setAttribute('aria-label', `文字の大きさ：いまは${label}。押すと切り替わります`);
+  document.documentElement.dataset.font = store.state.settings.fontSize;
 }
-
-fontBtn.addEventListener('click', () => {
-  const i = FONT_SIZES.findIndex((f) => f.value === store.state.settings.fontSize);
-  const next = FONT_SIZES[(i + 1) % FONT_SIZES.length];
-  store.update((s) => { s.settings.fontSize = next.value; }, { immediate: true, meta: true });
-  applySettings();
-  announce(`文字の大きさを「${next.label}」にしました`);
-  // 設定画面を開いているときはラジオボタンの表示もそろえる
-  const radio = document.getElementById(`font-${next.value}`);
-  if (radio) radio.checked = true;
-});
 
 // ── 自動保存の表示 ──
 const STATUS_TEXT = {
@@ -148,8 +131,9 @@ function buildNav() {
 }
 
 // メニューを開いている間は、後ろの画面を操作・読み上げの対象から外す
-const BEHIND_MENU = ['main', 'appbar', 'tab-links', 'stage-bar', 'storage-banner'].map((id) => document.getElementById(id))
-  .concat([...document.querySelectorAll('.footer, .skip-link')]).filter(Boolean);
+// （「メニュー」のボタンは上のバーにあるので、バーの中はボタン以外を外す）
+const BEHIND_MENU = ['main', 'tab-links', 'stage-bar', 'storage-banner'].map((id) => document.getElementById(id))
+  .concat([...document.querySelectorAll('.appbar-left, #appbar-title, #save-status, .footer, .skip-link')]).filter(Boolean);
 function setMenu(open) {
   document.body.classList.toggle('menu-open', open);
   for (const el of BEHIND_MENU) el.inert = open;

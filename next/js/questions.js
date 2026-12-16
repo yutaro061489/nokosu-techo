@@ -113,7 +113,7 @@ export const QUESTIONS = [
   },
   {
     id: 'family.first', cat: 'family', type: 'person',
-    title: '入院や急なときに、まず連絡してほしい人',
+    title: '入院や急なときにまず連絡してほしい人',
     hint: '上で登録した人から選びます。まだいなければ、先に上の欄に登録してください。',
   },
   {
@@ -124,7 +124,7 @@ export const QUESTIONS = [
   },
   {
     id: 'family.communities', cat: 'family', type: 'repeat',
-    title: '入っている仲間の集まりと、中心の人',
+    title: '入っている仲間の集まりと中心の人',
     hint: 'スキー仲間、山登りの会、仕事の仲間、同級生など。全員でなく、仲間に知らせてくれる人を2〜3人書けば十分です。',
     itemLabel: '集まり',
     fields: [
@@ -273,13 +273,13 @@ export const QUESTIONS = [
   },
   {
     id: 'medical.carePlace', cat: 'medical', type: 'radio',
-    title: '介護が必要になったら、どこで過ごしたいか',
+    title: '介護が必要になったらどこで過ごしたいか',
     hint: '理想を書いておくだけで大丈夫です。',
     options: opts(['home', 'できるだけ自宅で'], ['facility', '施設で'], ['discuss', '家族と相談して決めたい'], ['undecided', '決めていない']),
   },
   {
     id: 'medical.proxy', cat: 'medical', type: 'person',
-    title: '判断がむずかしくなったとき、医療の相談をしてほしい人',
+    title: '判断がむずかしくなったとき医療の相談をしてほしい人',
     hint: '本人の考えを伝えてもらう人です。法的な権限が生まれるものではありません。',
   },
 
@@ -292,7 +292,7 @@ export const QUESTIONS = [
   },
   {
     id: 'funeral.face', cat: 'funeral', type: 'radio',
-    title: 'お別れのとき、顔を見てもらってもよいですか',
+    title: 'お別れのとき顔を見てもらってもよいですか',
     hint: '決めておくと、家族が迷わずにすみます。',
     options: opts(['ok', '見てもらってよい'], ['family', '家族だけにしてほしい'], ['no', '見せないでほしい'], ['leave', '家族に任せる']),
   },
@@ -439,7 +439,7 @@ export const QUESTIONS = [
  */
 export const NOTE_SETS = [
   {
-    id: 'level1', name: '葬儀と、伝えたいことば', lead: '',
+    id: 'level1', name: '葬儀と伝えたいことば', lead: '',
     ids: ['family.communities', 'family.notify', 'funeral.style', 'funeral.face', 'funeral.music', 'words.friends', 'words.thanks'],
   },
 ];

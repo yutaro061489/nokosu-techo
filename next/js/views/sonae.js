@@ -24,8 +24,8 @@ function levelCard(id, level, title, photo, ...rows) {
       h('span', { class: 'lv-num', 'aria-hidden': 'true', text: level.replace(/\D/g, '') }),
       h('h2', { class: 'lv-title', id },
         h('span', { class: 'lv-pill', text: level }),
-        h('span', { class: 'visually-hidden', text: '　' }),
-        h('span', { text: title }))),
+        title ? h('span', { class: 'visually-hidden', text: '　' }) : null,
+        title ? h('span', { text: title }) : null)),
     h('ul', { class: 'group-body list' }, rows));
 }
 
@@ -53,9 +53,9 @@ export function renderSonae(main, ctx) {
   head.classList.add('top-stage');
   append(main,
     head,
-    levelCard('lv1-title', 'レベル1', 'まずはここから', 'img/covers/person-3.jpg',
+    levelCard('lv1-title', 'レベル1', null, 'img/covers/person-3.jpg',
       row({ href: '#/note/level1', id: 'lv1-link', title: lv1.name, sub: `${lv1qs.length}問のうち${lv1done}問`, bar: lv1qs.length ? lv1done / lv1qs.length : 0 })),
-    levelCard('lv2-title', 'レベル2', 'くわしく', 'img/covers/person-1.jpg',
+    levelCard('lv2-title', 'レベル2', null, 'img/covers/person-1.jpg',
       row({ href: '#/note', title: '手帖', sub: `${o.total}問のうち${o.answered}問`, bar: o.total ? o.answered / o.total : 0 }),
       row({ href: '#/note/family', title: '大切な人', sub: people.length ? `家族・友人・仲間 ${people.length}人` : '家族・友人・仲間' }),
       row({ href: '#/vault', title: '安心ボックス', sub: box ? 'パスワードをしまってあります' : 'パスワード・スマホの番号' }),

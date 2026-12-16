@@ -42,9 +42,9 @@
       <p class="appbar-title" id="appbar-title" aria-hidden="true"></p>
       <div class="appbar-tools">
         <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
-        <button type="button" class="tool-btn" id="font-toggle">
-          <span class="tool-btn-glyph" aria-hidden="true">Aa</span>
-          <span class="tool-btn-text"><span class="tool-btn-word">文字 </span><span class="font-toggle-value">標準</span></span>
+        <!-- スマホ幅：右上の「メニュー」で全項目のメニューを開く（2026-12-17 下のタブから移した。文字の大きさは「設定」で変える） -->
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidenav">
+          <span class="menu-toggle-label">メニュー</span>
         </button>
       </div>
     </div>
@@ -62,12 +62,9 @@
   </div>
 
 
-  <!-- スマホ幅：画面下のタブバー。最後の「メニュー」で全項目のメニューを開く -->
+  <!-- スマホ幅：画面下のタブバー（よく使う3つ）。ほかの画面は右上の「メニュー」から -->
   <nav class="tabbar" id="tabbar" aria-label="よく使う画面">
     <div class="tab-links" id="tab-links"></div>
-    <button type="button" class="tab menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidenav">
-      <span class="tab-label menu-toggle-label">メニュー</span>
-    </button>
   </nav>
 
   <div id="live-region" class="visually-hidden" aria-live="polite"></div>

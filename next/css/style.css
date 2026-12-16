@@ -1718,3 +1718,34 @@ main:has(.top-stage) .goal-group-title { width: fit-content; padding: 0 6px; mar
   color: #fff; opacity: 0.94; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); pointer-events: none; }
 .lv-title { padding-right: clamp(5.5rem, 24vw, 7.5rem); }
 @media (prefers-reduced-motion: reduce) { .top-stage-fill { animation: none; } }
+
+/* ══ 2026-12-17「メニューが下にあると分かりにくい。右上の文字の大きさはいらない、そこにメニューを」══
+   下のタブはよく使う3つだけ。ほかの画面は右上の「メニュー」から（上のバーのすぐ下に開く）。文字の大きさは「設定」で変える */
+.menu-toggle { display: none; }
+@media (max-width: 959px) {
+  .tabbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--tint-wash); color: var(--label); font: inherit; font-size: var(--ab); font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease-out); }
+  .menu-toggle:hover { background: #d6e7f4; }
+  .menu-toggle[aria-expanded="true"], .menu-toggle[aria-expanded="true"]:hover { background: var(--btn-fill); color: #fff; }
+  .menu-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* 開いている間も、上のバー（「閉じる」）は暗くしない */
+  body.menu-open .appbar { z-index: 50; }
+  .sidenav { top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: auto; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 76px); overflow-y: auto; }
+}
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .sidenav { transform: translateY(-12px); }
+  @starting-style { body.menu-open .sidenav { transform: translateY(-12px); } }
+}
+@media (prefers-reduced-motion: reduce) { .menu-toggle { transition: none; } }
+
+/* ══ 2026-12-17「フォントをもっと変えて。AI っぽい」══
+   見出しを明朝に（Windows は游明朝、Mac・iPhone はヒラギノ明朝）。本の手帖のような落ち着き。本文・ボタンはゴシックのまま */
+:root { --font-head: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", "Noto Serif CJK JP", serif; }
+main h1, main h2, .page-title, .show-step, .goal-group-title, .lv-title, .lv-num, .cover-title, .top-stage-num {
+  font-family: var(--font-head); font-weight: 600; }
+.top-stage .page-title { font-weight: 600; letter-spacing: 0.02em; }
+.top-stage-num { font-feature-settings: "palt" 0; letter-spacing: 0.04em; }
+/* 見出しの中の札（レベル1 など）はゴシックのまま */
+.lv-pill, main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }

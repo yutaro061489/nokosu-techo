@@ -228,7 +228,7 @@ export function renderGoals(main, ctx) {
   fill.style.setProperty('--to', String(all.ratio));
   shownRatio = all.ratio;
   const head = pageHead('これからの目標', null, all.total ? h('div', { class: 'top-stage-progress' },
-    h('span', { class: 'goals-total top-stage-num', 'aria-label': `一歩 ${all.total}のうち${all.done}`, text: `一歩 ${pctText(all)}` }),
+    h('span', { class: 'goals-total top-stage-num', 'aria-label': `${all.total}の一歩のうち${all.done}つ進めた`, text: pctText(all) }),
     h('span', { class: 'top-stage-bar', 'aria-hidden': 'true' }, fill)) : null);
   head.classList.add('top-stage');
 

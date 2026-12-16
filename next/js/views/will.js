@@ -51,7 +51,7 @@ export const WILL_PREP = [
   { id: 'exists', title: '遺言書があるか・どこにあるか', ids: ['will.exists', 'will.storage', 'will.place'], href: '#/note/will' },
   { id: 'money', title: 'お金と財産', cat: 'money', href: '#/note/money' },
   { id: 'people', title: '家族・大切な人', ids: ['family.people'], href: '#/note/family' },
-  { id: 'wish', title: '財産への気持ちと、形見分けの希望', ids: ['will.wish', 'words.keepsakes'], href: '#/note/will' },
+  { id: 'wish', title: '財産への気持ちと形見分けの希望', ids: ['will.wish', 'words.keepsakes'], href: '#/note/will' },
   { id: 'expert', title: '相談している専門家', ids: ['will.expert'], href: '#/note/will' },
 ];
 
@@ -77,7 +77,7 @@ export function renderWill(main, ctx) {
       h('p', { text: '法律事務所と一緒に作れる仕組みを準備しています。それまでは、手帖でそろえられることから始めてください。' })),
 
     h('section', { class: 'group', 'aria-labelledby': 'will-prep-title' },
-      h('h2', { class: 'goal-group-title', id: 'will-prep-title', text: '相談の前に、手帖でそろえること' }),
+      h('h2', { class: 'goal-group-title', id: 'will-prep-title', text: '相談の前に手帖でそろえること' }),
       h('ul', { class: 'group-body list', id: 'will-prep' }, prep.map((p) => sonaeRow({
         href: p.href, title: p.title, sub: `${p.total}問のうち${p.done}問`, bar: p.total ? p.done / p.total : 0,
       })))),
