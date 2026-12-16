@@ -1689,52 +1689,46 @@ body.is-locked .skip-link { display: none; }
 .lv-pill { padding: 2px 12px; border-radius: 999px; background: var(--sun); color: #1a2e49; font-size: max(0.9rem, 15px); font-weight: 800; text-shadow: none; }
 .lv-card .group-body { background: #fff; border-radius: 0; }
 
-/* ══ 2026-12-16「周りのデザインがもっとダイナミックに。質素すぎる」══
-   いちばん目立つのは1か所だけ：これから・備えの上の「紺の舞台」。大きな白い見出しと、進めた一歩の太い黄色い棒。
-   写真のスライド（備えは1つめの段）が舞台に重なる。見出しは手帖に引く蛍光ペンのような黄色の線。
-   目標の表紙は本棚のように段違いに。動くのは、開いたときに黄色い棒が伸びる1回だけ（写真のズームは別） */
-.page-head.top-stage { position: relative; display: grid; gap: 0; margin: 0 -20px; padding: 40px 40px 132px; border-radius: var(--r-hero);
-  background: #1a2e49; color: #fff; }
-.top-stage .page-title { color: #fff; font-size: clamp(2.5rem, 10.5vw, 3.6rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.01em; }
+/* ══ 2026-12-16「周りのデザインがもっとダイナミックに。質素すぎる」→ 同日「パソコンだとずれる。上の四角はいらない。フォントも」══
+   ・見出しの書体：Windows は BIZ UDPゴシック（読みやすさのために作られた書体。Windows 10 以降に入っている）、
+     Mac・iPhone はヒラギノ角ゴ。本文はいままでどおり
+   ・これから・備えの見出しは大きく。進めた一歩は太い黄色い棒（開いたときに伸びる）
+   ・パソコン：四角い紺の面は置かない。見出し・スライド・カードの端をそろえる
+   ・スマホ：上を紺の帯にして端から端まで（上のバーも紺）。スライドは帯のすぐ下、備えは1つめの段が帯に重なる
+   ・見出しは手帖に引く蛍光ペンのような黄色の線。スマホでは目標の表紙を本棚のように段違いに */
+:root { --font-head: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font-ui); }
+.page-title, .show-step, .goal-group-title, .lv-title, .lv-num, .cover-title, .top-stage-num { font-family: var(--font-head); }
+.page-head.top-stage { display: grid; gap: 0; margin: 4px 0 26px; }
+.top-stage .page-title { font-size: clamp(2.5rem, 10.5vw, 3.4rem); font-weight: 800; line-height: 1.1; letter-spacing: 0; }
 .top-stage .page-title:focus { outline: none; }
-.top-stage .page-title:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.top-stage-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 20px; }
-.top-stage-num { font-size: 1.15rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.top-stage-bar { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.top-stage .page-title:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.top-stage-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 18px; }
+.top-stage-num { font-size: 1.15rem; font-weight: 800; color: var(--label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.top-stage-bar { height: 12px; border-radius: 999px; background: rgba(26, 46, 73, 0.1); overflow: hidden; }
 .top-stage-fill { display: block; height: 100%; border-radius: inherit; background: var(--sun); width: calc(var(--to) * 100%);
   animation: top-stage-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
 @keyframes top-stage-grow { from { width: calc(var(--from) * 100%); } }
-/* 舞台に重ねる */
-.top-stage + .show { position: relative; margin-top: -100px; }
-.top-stage + .lv-card { position: relative; margin-top: -92px; }
-.page-head.top-stage:has(+ .lv-card) { padding-bottom: 116px; }
-/* 見出しは蛍光ペンの線（手帖に引くように） */
-main:has(.top-stage) .goal-group-title { width: fit-content; padding: 0 6px; margin-left: -2px; font-size: 1.5rem; font-weight: 800;
+/* 見出しは蛍光ペンの線。文字の頭は本文の端にそろえ、線だけ少し左へはみ出す */
+main:has(.top-stage) .goal-group-title { width: fit-content; padding: 0 6px; margin-left: -6px; font-size: 1.5rem; font-weight: 800;
   background: linear-gradient(transparent 52%, rgba(241, 178, 92, 0.6) 52%, rgba(241, 178, 92, 0.6) 94%, transparent 94%); }
-.goal-shelf .goal-group-head { margin-bottom: 14px; }
-/* 目標の表紙は本棚のように段違いに */
-.cover-grid { padding-bottom: 28px; row-gap: 16px; }
-.cover-grid > li:nth-child(2n) { transform: translateY(28px); }
-@media (min-width: 600px) {
-  .cover-grid > li:nth-child(2n) { transform: none; }
-  .cover-grid > li:nth-child(3n+2) { transform: translateY(28px); }
-}
+.goal-shelf .goal-group-head { margin: 0 0 14px; }
 /* 備え：段の番号を写真の右下に大きく */
 .lv-photo { overflow: hidden; }
-.lv-num { position: absolute; right: 16px; bottom: -0.16em; font-size: clamp(6.5rem, 28vw, 9rem); font-weight: 900; line-height: 1;
-  color: #fff; opacity: 0.94; letter-spacing: -0.04em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.lv-num { position: absolute; right: 16px; bottom: -0.16em; font-size: clamp(6.5rem, 28vw, 9rem); font-weight: 800; line-height: 1;
+  color: #fff; opacity: 0.94; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); pointer-events: none; }
 .lv-title { padding-right: clamp(5.5rem, 24vw, 7.5rem); }
-/* スマホ：舞台は端から端まで、上のバーも紺に。スライドは舞台のすぐ下につなげる */
+/* スマホ */
 @media (max-width: 599px) {
-  .page-head.top-stage { margin: -8px -20px 0; padding: 22px 20px 26px; border-radius: 0; }
-  .top-stage + .show { margin-top: 0; }
+  .page-head.top-stage { position: relative; margin: -8px -20px 0; padding: 22px 20px 26px; background: #1a2e49; color: #fff; }
+  .top-stage .page-title, .top-stage-num { color: #fff; }
+  .top-stage-bar { background: rgba(255, 255, 255, 0.16); }
   .page-head.top-stage:has(+ .lv-card) { padding-bottom: 76px; }
-  .top-stage + .lv-card { margin-top: -50px; }
-}
-@media (max-width: 959px) {
+  .top-stage + .lv-card { position: relative; margin-top: -50px; }
   body:has(main .top-stage) .appbar { background: #1a2e49; border-bottom-color: transparent; }
   body:has(main .top-stage) .appbar .tool-btn, body:has(main .top-stage) .appbar-title, body:has(main .top-stage) .nav-back { color: #fff; }
   body:has(main .top-stage) .save-status { color: rgba(255, 255, 255, 0.82); }
   body:has(main .top-stage) .save-status[data-state="saved"]::before { color: var(--sun); }
+  .cover-grid { padding-bottom: 28px; row-gap: 16px; }
+  .cover-grid > li:nth-child(2n) { transform: translateY(28px); }
 }
 @media (prefers-reduced-motion: reduce) { .top-stage-fill { animation: none; } }
