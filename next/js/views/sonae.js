@@ -20,6 +20,8 @@ function levelCard(id, level, title, photo, ...rows) {
     h('div', { class: 'lv-photo' },
       h('img', { class: 'lv-img', src: photo, alt: '', decoding: 'async' }),
       h('span', { class: 'lv-shade', 'aria-hidden': 'true' }),
+      // 段の番号を写真の右下に大きく（1→2→3 と順に進む段なので）。読み上げは見出しの「レベル1」で足りる
+      h('span', { class: 'lv-num', 'aria-hidden': 'true', text: level.replace(/\D/g, '') }),
       h('h2', { class: 'lv-title', id },
         h('span', { class: 'lv-pill', text: level }),
         h('span', { class: 'visually-hidden', text: '　' }),
@@ -46,8 +48,11 @@ export function renderSonae(main, ctx) {
   const WILL_SUB = { holograph: '自筆の遺言書があります', notarial: '公正証書遺言があります', planning: 'これから書く予定です' };
   const willSub = WILL_SUB[state.answers['will.exists']] || '作り方と、相談の前にそろえること';
 
+  // 上は「これから」と同じ紺の舞台。1つめの段のカードが舞台に重なる
+  const head = pageHead('備え');
+  head.classList.add('top-stage');
   append(main,
-    pageHead('備え'),
+    head,
     levelCard('lv1-title', 'レベル1', 'まずはここから', 'img/covers/person-3.jpg',
       row({ href: '#/note/level1', id: 'lv1-link', title: lv1.name, sub: `${lv1qs.length}問のうち${lv1done}問`, bar: lv1qs.length ? lv1done / lv1qs.length : 0 })),
     levelCard('lv2-title', 'レベル2', 'くわしく', 'img/covers/person-1.jpg',

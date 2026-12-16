@@ -69,6 +69,7 @@ const SHOW_MS = 6000;          // 次のスライドへ自動で移るまで
 const DOTS_MAX = 8;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let heroGoalId = null;         // いま見ているスライドの目標（描き直しても同じ目標から）
+let shownRatio = 0;            // 上の黄色い棒が前に示していた割合（そこから今の割合まで伸ばす）
 let showTimer = null;
 
 /** 写真（なければ SouSou の青の面）。飾りなので読み上げない */
@@ -220,13 +221,23 @@ export function renderGoals(main, ctx) {
   const list = byKind(store.state.goals);
   const all = goalProgress(list);
 
+  // 上は紺の舞台：大きな見出しと、進めた一歩の黄色い棒（2026-12-16「周りのデザインをもっとダイナミックに」）。
+  // 棒は前に見せていた長さから今の長さまで伸びる（初めて開いたときは 0 から。同じなら動かない）
+  const fill = h('span', { class: 'top-stage-fill' });
+  fill.style.setProperty('--from', String(shownRatio));
+  fill.style.setProperty('--to', String(all.ratio));
+  shownRatio = all.ratio;
+  const head = pageHead('これからの目標', null, all.total ? h('div', { class: 'top-stage-progress' },
+    h('span', { class: 'goals-total top-stage-num', 'aria-label': `一歩 ${all.total}のうち${all.done}`, text: `一歩 ${pctText(all)}` }),
+    h('span', { class: 'top-stage-bar', 'aria-hidden': 'true' }, fill)) : null);
+  head.classList.add('top-stage');
+
   append(main,
-    pageHead('これからの目標'),
+    head,
     nextShow(main, ctx, list),
     h('section', { class: 'goal-shelf', 'aria-labelledby': 'goals-title' },
       h('div', { class: 'goal-group-head' },
-        h('h2', { class: 'goal-group-title', id: 'goals-title', text: '目標' }),
-        all.total ? h('span', { class: 'goals-total', 'aria-label': `一歩 ${all.total}のうち${all.done}`, text: `一歩 ${pctText(all)}` }) : null),
+        h('h2', { class: 'goal-group-title', id: 'goals-title', text: '目標' })),
       h('ul', { class: 'cover-grid' },
         list.length
           ? [list.map(cover), h('li', null, h('a', { class: 'cover cover-new', href: '#/goal/new/place' },
