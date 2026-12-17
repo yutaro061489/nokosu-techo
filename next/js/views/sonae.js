@@ -38,7 +38,7 @@ export function renderSonae(main, ctx) {
   const warn = o.answered > 0 ? disclosureWarnings(state).filter((w) => w.level === 'warn').length : 0;
   const backup = SHARE_MODE ? null : backupReminder(state);
   const box = state.vault.box;
-  // レベル1：葬儀のことと、伝えたいことばだけを先に（2026-12-11 の打ち合わせの3段階）
+  // 1段目「残したいことと伝えたいこと」（2026-12-11 の打ち合わせの3段階。名前は 12/17 に変更）
   const lv1 = NOTE_SETS.find((x) => x.id === 'level1');
   const lv1qs = lv1.ids.map(questionById).filter(Boolean);
   const lv1done = lv1qs.filter((q) => isAnswered(q, state.answers[q.id])).length;

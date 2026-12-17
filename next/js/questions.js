@@ -434,12 +434,13 @@ export const QUESTIONS = [
 ];
 
 /**
- * レベル1「まずはここから」：葬儀のことと、伝えたいことばだけを先に書く（くわしい内容はカテゴリごとに）。
- * 2026-12-11 の打ち合わせで決まった3段階のうちの1段目。3段目（法的に有効な遺言）は、まだない。
+ * 1段目：見送りの希望と、伝えたいことばだけを先に書く（くわしい内容はカテゴリごとに）。
+ * 2026-12-11 の打ち合わせで決まった3段階のうちの1段目。
+ * 名前は 2026-12-17「葬儀とか死を連想するからいらない。残すとか伝えたいとかにして」で変更。
  */
 export const NOTE_SETS = [
   {
-    id: 'level1', name: '葬儀と伝えたいことば', lead: '',
+    id: 'level1', name: '残したいことと伝えたいこと', lead: '',
     ids: ['family.communities', 'family.notify', 'funeral.style', 'funeral.face', 'funeral.music', 'words.friends', 'words.thanks'],
   },
 ];
