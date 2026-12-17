@@ -15,16 +15,16 @@ export function sonaeRow({ href, title, sub, bar, id }) {
 }
 
 // 3つの段は、写真の帯を上にのせたカードにする（2026-12-14「備えにも写真と色の雰囲気を広げて」）
-function levelCard(id, level, title, photo, ...rows) {
+// 2026-12-17「レベル1・2 とか消して」→ 札はやめ、写真の大きな数字だけで段を見せる（読み上げは「1段目」）
+function levelCard(id, n, title, photo, ...rows) {
   return h('section', { class: 'group lv-card', 'aria-labelledby': id },
     h('div', { class: 'lv-photo' },
       h('img', { class: 'lv-img', src: photo, alt: '', decoding: 'async' }),
       h('span', { class: 'lv-shade', 'aria-hidden': 'true' }),
-      // 段の番号を写真の右下に大きく（1→2→3 と順に進む段なので）。読み上げは見出しの「レベル1」で足りる
-      h('span', { class: 'lv-num', 'aria-hidden': 'true', text: level.replace(/\D/g, '') }),
+      // 段の番号を写真の右下に大きく（1→2→3 と順に進む段なので）。読み上げは見出しの「1段目」で足りる
+      h('span', { class: 'lv-num', 'aria-hidden': 'true', text: String(n) }),
       h('h2', { class: 'lv-title', id },
-        h('span', { class: 'lv-pill', text: level }),
-        title ? h('span', { class: 'visually-hidden', text: '　' }) : null,
+        h('span', { class: 'visually-hidden', text: `${n}段目${title ? '　' : ''}` }),
         title ? h('span', { text: title }) : null)),
     h('ul', { class: 'group-body list' }, rows));
 }
@@ -53,15 +53,15 @@ export function renderSonae(main, ctx) {
   head.classList.add('top-stage');
   append(main,
     head,
-    levelCard('lv1-title', 'レベル1', null, 'img/covers/person-3.jpg',
+    levelCard('lv1-title', 1, null, 'img/covers/person-3.jpg',
       row({ href: '#/note/level1', id: 'lv1-link', title: lv1.name, sub: `${lv1qs.length}問のうち${lv1done}問`, bar: lv1qs.length ? lv1done / lv1qs.length : 0 })),
-    levelCard('lv2-title', 'レベル2', null, 'img/covers/person-1.jpg',
+    levelCard('lv2-title', 2, null, 'img/covers/person-1.jpg',
       row({ href: '#/note', title: '手帖', sub: `${o.total}問のうち${o.answered}問`, bar: o.total ? o.answered / o.total : 0 }),
       row({ href: '#/note/family', title: '大切な人', sub: people.length ? `家族・友人・仲間 ${people.length}人` : '家族・友人・仲間' }),
       row({ href: '#/vault', title: '安心ボックス', sub: box ? 'パスワードをしまってあります' : 'パスワード・スマホの番号' }),
       row({ href: '#/digital', title: 'デジタル', sub: digital ? `サービス ${digital}件` : 'スマホ・ネットのサービス' }),
       row({ href: '#/letters', title: '手紙', sub: letters ? `${letters}通` : null })),
-    levelCard('lv3-title', 'レベル3', '法的に有効な遺言', 'img/covers/try-2.jpg',
+    levelCard('lv3-title', 3, '法的に有効な遺言', 'img/covers/try-2.jpg',
       row({ href: '#/will', id: 'lv3-link', title: '遺言書を作る', sub: willSub })),
     h('section', { class: 'group', 'aria-labelledby': 'give-title' },
       heading('give-title', '渡す・見せる'),

@@ -89,10 +89,8 @@ function applySettings() {
   document.documentElement.dataset.font = store.state.settings.fontSize;
 }
 
-// ── 自動保存の表示 ──
+// ── 自動保存の表示（「保存中」「保存済み」は出さない。2026-12-17「保存済みもいらない」。困るときだけ知らせる）──
 const STATUS_TEXT = {
-  saving: '保存中',
-  saved: '保存済み',
   error: '保存できませんでした',
   memory: 'この端末には保存されません',
 };

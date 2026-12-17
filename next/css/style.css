@@ -1686,7 +1686,6 @@ body.is-locked .skip-link { display: none; }
 .lv-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 25%, rgba(16, 30, 48, 0.72) 100%); }
 .lv-title { position: relative; margin: 0; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
   color: #fff; font-size: 1.3rem; font-weight: 800; line-height: 1.35; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
-.lv-pill { padding: 2px 12px; border-radius: 999px; background: var(--sun); color: #1a2e49; font-size: max(0.9rem, 15px); font-weight: 800; text-shadow: none; }
 .lv-card .group-body { background: #fff; border-radius: 0; }
 
 /* ══ 2026-12-16「周りのデザインがもっとダイナミックに。質素すぎる」→ 同日「パソコンだとずれる。上の四角はいらない。フォントも」══
@@ -1747,5 +1746,5 @@ main h1, main h2, .page-title, .show-step, .goal-group-title, .lv-title, .lv-num
   font-family: var(--font-head); font-weight: 600; }
 .top-stage .page-title { font-weight: 600; letter-spacing: 0.02em; }
 .top-stage-num { font-feature-settings: "palt" 0; letter-spacing: 0.04em; }
-/* 見出しの中の札（レベル1 など）はゴシックのまま */
-.lv-pill, main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
+/* 見出しの中の札はゴシックのまま */
+main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
