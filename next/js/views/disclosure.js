@@ -10,6 +10,9 @@ import { sheetHtml, shareOrSave } from '../sheet-file.js';
 const previewStage = {};
 // 開いている「見え方を確かめる」（画面を描き直しても開いたままにする）
 const openPreviews = new Set();
+// 受け渡しシートを印刷・ファイルにした日時（「スマホの鍵」の4つめの準備が済んだかを見る）
+function markSheet(store) { store.update((s) => { s.settings.lastSheetAt = new Date().toISOString(); }, { immediate: true, meta: true }); }
+
 const STAGE_NOTE = '「判断がむずかしくなったら」は、ご自身で伝えられなくなったときです。';
 
 function personCard(person, ctx, refreshWarnings, previewRenderers) {
@@ -79,7 +82,10 @@ function personCard(person, ctx, refreshWarnings, previewRenderers) {
       h('div', { class: 'inline-actions' },
         h('button', {
           type: 'button', class: 'btn btn-secondary needs-print',
-          onclick: () => printContent(renderSheet(buildViewerContent(store.state, person.id, previewStage[person.id]), { ownerName: ownerName(store.state) }), 'sheet'),
+          onclick: () => {
+            markSheet(store);
+            printContent(renderSheet(buildViewerContent(store.state, person.id, previewStage[person.id]), { ownerName: ownerName(store.state) }), 'sheet');
+          },
         }, icon('print'), h('span', { text: '印刷する' })),
         // ファイルにして本人が LINE やメールで送る。受け取った人はアプリなしで開ける
         h('button', {
@@ -97,6 +103,7 @@ function personCard(person, ctx, refreshWarnings, previewRenderers) {
             const sheet = renderSheet(buildViewerContent(store.state, person.id, previewStage[person.id]), { ownerName: ownerName(store.state) });
             const title = `${person.name}さんへ（ネクスト手帖）`;
             const result = await shareOrSave(sheetHtml(sheet, title), `ネクスト手帖_${person.name.replace(/[\\/:*?"<>|]/g, '')}さんへ.html`, title);
+            if (result !== 'cancel') markSheet(store);
             if (result === 'saved') announce('ファイルを保存しました');
           },
         }, icon('letter'), h('span', { text: 'ファイルで渡す' })))));

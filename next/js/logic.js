@@ -23,17 +23,20 @@ export function createEmptyState() {
     version: DATA_VERSION,
     // lastBackupAt：最後にバックアップを書き出した日時。lockHash / lockSalt：暗証番号のロック（番号そのものは持たない）
     // lockHint：番号の置き場所のヒント（家族向け。ロック画面に出す）
-    settings: { fontSize: 'standard', name: '', lastBackupAt: '', lockHash: '', lockSalt: '', lockHint: '' },
+    // lastSheetAt：受け渡しシートを最後に印刷・ファイルにした日時（「スマホの鍵」の4つめの準備）
+    settings: { fontSize: 'standard', name: '', lastBackupAt: '', lockHash: '', lockSalt: '', lockHint: '', lastSheetAt: '' },
     answers: {},
     skipped: {},
     disclosure: {},
-    digital: { items: [], noKeep: [], spareKey: { device: '', unlockHint: '', contact: '' } },
+    // spareKey.printedAt：財布に入れるカードを最後に印刷した日時
+    digital: { items: [], noKeep: [], spareKey: { device: '', unlockHint: '', contact: '', printedAt: '' } },
     letters: [],
     navi: { deathDate: '', checked: {} },
     // これからの目標：行きたい場所・会いたい人・やってみたいこと・続けたいこと。steps は「進めたい一歩」
     goals: [],
     // 安心ボックス：パスワードなどを合言葉で暗号化したもの（中身・合言葉は平文で持たない）。holders は合言葉を伝えてある人の id
-    vault: { box: null, holders: [] },
+    // handedTo / handedAt：鍵をかけたままファイルにして預けた相手と日時。changedAt：中身を最後に変えた日時
+    vault: { box: null, holders: [], handedTo: '', handedAt: '', changedAt: '' },
     updatedAt: '',
     writtenAt: '', // 本人が書いた内容を最後に変えた日時（家族の手続きのチェックや文字の大きさでは変わらない）
   };
@@ -41,6 +44,7 @@ export function createEmptyState() {
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+const isoOrEmpty = (v) => (str(v) && !Number.isNaN(Date.parse(str(v))) ? str(v) : '');
 const FONT_SIZES = ['standard', 'large', 'xlarge'];
 export const STAGE_IDS = ['now', 'incapacity', 'after', 'never'];
 
@@ -68,6 +72,7 @@ export function normalizeState(raw) {
     s.settings.lockSalt = s.settings.lockHash ? hex(raw.settings.lockSalt, 32) : '';
     if (!s.settings.lockSalt) s.settings.lockHash = '';
     s.settings.lockHint = s.settings.lockHash ? Array.from(str(raw.settings.lockHint)).slice(0, 80).join('') : '';
+    s.settings.lastSheetAt = isoOrEmpty(raw.settings.lastSheetAt);
   }
   if (isObj(raw.answers)) {
     for (const q of QUESTIONS) {
@@ -95,6 +100,7 @@ export function normalizeState(raw) {
     s.digital.noKeep = cleanRows(raw.digital.noKeep);
     if (isObj(raw.digital.spareKey)) {
       for (const k of Object.keys(s.digital.spareKey)) s.digital.spareKey[k] = str(raw.digital.spareKey[k]);
+      s.digital.spareKey.printedAt = isoOrEmpty(s.digital.spareKey.printedAt);
     }
   }
   s.letters = cleanRows(raw.letters);
@@ -108,6 +114,9 @@ export function normalizeState(raw) {
     const b64 = (v, max) => typeof v === 'string' && v.length <= max && /^[A-Za-z0-9+/]+={0,2}$/.test(v);
     if (isObj(b) && b64(b.salt, 64) && b64(b.iv, 64) && b64(b.ct, 2000000)) s.vault.box = { v: 1, salt: b.salt, iv: b.iv, ct: b.ct };
     if (Array.isArray(raw.vault.holders)) s.vault.holders = raw.vault.holders.filter((x) => typeof x === 'string' && x).slice(0, 50);
+    s.vault.handedTo = clip(raw.vault.handedTo, 60);
+    s.vault.handedAt = s.vault.box ? isoOrEmpty(raw.vault.handedAt) : '';
+    s.vault.changedAt = s.vault.box ? isoOrEmpty(raw.vault.changedAt) : '';
   }
   s.updatedAt = str(raw.updatedAt);
   s.writtenAt = Number.isNaN(Date.parse(str(raw.writtenAt))) ? '' : str(raw.writtenAt);
@@ -752,3 +761,52 @@ export function emergencyInfo(state) {
   ];
   return rows.filter(([, v]) => v).map(([label, value]) => ({ label, value }));
 }
+
+// ───────── スマホの鍵（2026-12-19）─────────
+// このアプリの中身は、書いた端末の中にしかない。スマホにロックがかかると、家族はアプリの中を見られない。
+// だから、ロックを開ける番号と連絡先は、紙と、前もって渡したファイルで家族に届ける。その4つの準備。
+
+/** 預けたファイルより、安心ボックスの中身のほうが新しい（渡し直しが要る） */
+export function boxStale(state) {
+  const v = state.vault;
+  return !!v.box && !!v.handedAt && !!v.changedAt && Date.parse(v.changedAt) > Date.parse(v.handedAt);
+}
+
+export function phoneSteps(state) {
+  const k = state.digital.spareKey;
+  const v = state.vault;
+  return [
+    { id: 'envelope', done: !!k.unlockHint.trim() },
+    { id: 'card', done: !!k.printedAt },
+    { id: 'box', done: !!v.box && !!v.handedAt && !boxStale(state) },
+    { id: 'sheet', done: !!state.settings.lastSheetAt },
+  ];
+}
+
+// 預けるファイル：受け取った人が開くと、何のファイルかと開き方が読める HTML。
+// 鍵をかけた中身は <script type="application/json"> に入れる（動かすスクリプトではない）。
+export const BOX_FILE_KIND = 'nokosu-box';
+const B64 = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && /^[A-Za-z0-9+/]+={0,2}$/.test(v);
+
+/** 預かったファイル（信頼できない）から、鍵をかけた中身を取り出す */
+export function parseBoxFile(text) {
+  const bad = { ok: false, error: 'このファイルは、安心ボックスのファイルではありません。' };
+  if (typeof text !== 'string' || text.length > 4000000) return bad;
+  const m = text.match(/<script type="application\/json" id="nokosu-box">([\s\S]*?)<\/script>/);
+  if (!m) return bad;
+  let data;
+  try { data = JSON.parse(m[1]); } catch { return bad; }
+  if (!isObj(data) || data.kind !== BOX_FILE_KIND || data.v !== 1 || !isObj(data.box)) return bad;
+  const b = data.box;
+  if (!(B64(b.salt, 64) && B64(b.iv, 64) && B64(b.ct, 2000000))) return bad;
+  return { ok: true, owner: clip(data.owner, 40), at: isoOrEmpty(data.at), box: { v: 1, salt: b.salt, iv: b.iv, ct: b.ct } };
+}
+
+/** 開けた中身（信頼できない）を、表示できる形にそろえる */
+export function cleanBoxItems(items) {
+  if (!Array.isArray(items)) return [];
+  return items.filter(isObj).slice(0, 500).map((it) => ({
+    name: clip(it.name, 60), kind: clip(it.kind, 30), login: clip(it.login, 100), secret: Array.from(str(it.secret)).slice(0, 200).join(''), note: clip(it.note, 200),
+  })).filter((it) => it.name || it.secret);
+}
+

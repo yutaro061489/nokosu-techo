@@ -4,49 +4,34 @@
 
 import { h, append, icon, announce, nextId, DEMO_MODE } from '../dom.js';
 import { pageHead, notice } from '../components.js';
-import { uid } from '../logic.js';
+import { uid, parseBoxFile, cleanBoxItems, formatDateJa, todayKey } from '../logic.js';
+import { b64, newSalt, deriveKey, encryptItems, openBox } from '../box-crypto.js';
 
 const KINDS = ['スマホ・タブレット', 'パソコン', 'ネットのアカウント', 'その他'];
-const ITERATIONS = 200000;
 
 // 開いている間の鍵と中身（保存しない）
 const open = { key: null, items: null, busy: false };
 export function closeVault() { open.key = null; open.items = null; }
 
-const enc = new TextEncoder();
-const dec = new TextDecoder();
-function b64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
-function unb64(str) { const s = atob(str); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
-
-async function deriveKey(pass, salt) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-
 /** 中身を暗号化して保存する。保存できなければ元に戻して false */
 async function seal(store, items, key, salt) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(items)));
-  const before = store.state.vault.box;
-  store.update((s) => { s.vault.box = { v: 1, salt, iv: b64(iv), ct: b64(ct) }; }, { immediate: true });
+  const box = await encryptItems(items, key, salt);
+  const before = { box: store.state.vault.box, changedAt: store.state.vault.changedAt };
+  // 中身を変えた日時。預けたファイルより新しくなったら「渡し直して」と出す
+  store.update((s) => { s.vault.box = box; s.vault.changedAt = new Date().toISOString(); }, { immediate: true });
   if (store.flush() !== 'saved') {
-    store.update((s) => { s.vault.box = before; }, { immediate: true });
+    store.update((s) => { s.vault.box = before.box; s.vault.changedAt = before.changedAt; }, { immediate: true });
     return false;
   }
   return true;
 }
 
 async function tryOpen(store, pass) {
-  const box = store.state.vault.box;
-  const key = await deriveKey(pass, unb64(box.salt));
-  try {
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct));
-    open.key = key;
-    open.items = JSON.parse(dec.decode(pt));
-    return true;
-  } catch {
-    return false;
-  }
+  const r = await openBox(store.state.vault.box, pass);
+  if (!r) return false;
+  open.key = r.key;
+  open.items = r.items;
+  return true;
 }
 
 function field(label, input, help) {
@@ -86,7 +71,7 @@ export function renderVault(main, ctx) {
         if (p1.value.length < 8) { msg.textContent = '合言葉は8文字以上にしてください。'; p1.focus(); return; }
         if (p1.value !== p2.value) { msg.textContent = '2つの合言葉が違います。'; p2.focus(); return; }
         open.busy = true; btn.disabled = true;
-        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const salt = newSalt();
         const key = await deriveKey(p1.value, salt);
         const ok = await seal(store, [], key, b64(salt));
         open.busy = false;
@@ -139,7 +124,9 @@ export function renderVault(main, ctx) {
             },
           }),
           h('span', { class: 'choice-label', text: p.name || '（名前なし）' }));
-      })) : h('p', { class: 'page-note' }, '先に ', h('a', { href: '#/note/family', text: '大切な人' }), ' を書くと、ここで選べます。')));
+      })) : h('p', { class: 'page-note' }, '先に ', h('a', { href: '#/note/family', text: '大切な人' }), ' を書くと、ここで選べます。'),
+      // 鍵をかけたまま人や事務所に預ける（スマホが開かなくても家族に届くように）
+      h('p', { class: 'page-note' }, '鍵をかけたままファイルにして預けるときは、', h('a', { href: '#/phone', text: 'スマホの鍵' }), ' から。')));
   }
 
   append(main, ...parts);
@@ -245,4 +232,94 @@ function undo(main, text, onUndo) {
     h('button', { type: 'button', class: 'btn btn-small btn-quiet', text: '取り消す', onclick: () => { bar.remove(); onUndo(); } }));
   main.append(bar);
   window.setTimeout(() => bar.remove(), 8000);
+}
+
+// ───────── 預かった安心ボックス（2026-12-19）─────────
+// 本人から預かったファイルを選び、合言葉を入れて開く。この端末には何も保存しない（画面を離れたら忘れる）。
+// 受け取った人は、自分の手帖がなくても使える。
+
+const received = { file: null, items: null, busy: false };
+export function closeReceived() { received.file = null; received.items = null; }
+
+export function renderBoxReceived(main, ctx) {
+  const msg = h('p', { class: 'field-warn', role: 'alert' });
+  const parts = [
+    h('p', { class: 'crumb' }, h('a', { href: '#/navi', text: 'ご家族の方へ戻る', dataset: { back: 'ご家族へ' } })),
+    pageHead('預かった安心ボックス'),
+  ];
+  if (!window.crypto?.subtle) {
+    append(main, ...parts, notice('warn', 'このブラウザでは開けません。新しいブラウザで開いてください。'));
+    return;
+  }
+
+  const fileInput = h('input', {
+    type: 'file', id: 'box-file', accept: '.html,text/html', hidden: true, tabindex: '-1', 'aria-label': '預かったファイルを選ぶ',
+    onchange: async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const r = parseBoxFile(await file.text());
+      if (!r.ok) { msg.textContent = r.error; return; }
+      received.file = r;
+      received.items = null;
+      ctx.rerender('#box-pass');
+    },
+  });
+  const pick = h('button', { type: 'button', class: received.file ? 'btn btn-secondary' : 'btn btn-primary btn-block', id: 'box-pick', text: received.file ? '別のファイルを選ぶ' : 'ファイルを選ぶ', onclick: () => fileInput.click() });
+
+  if (!received.file) {
+    parts.push(
+      h('p', { class: 'phone-lead', text: '本人から預かったファイルを選び、本人から聞いた合言葉を入れると、スマホやパスワードの番号が見られます。この端末には保存しません。' }),
+      h('section', { class: 'group vault-form' }, pick, fileInput, msg));
+  } else if (!received.items) {
+    const f = received.file;
+    const pass = h('input', { class: 'input', type: 'password', id: 'box-pass', autocomplete: 'off', maxlength: 100 });
+    const btn = h('button', {
+      type: 'button', class: 'btn btn-primary btn-block', id: 'box-open', text: '開ける',
+      onclick: async () => {
+        if (received.busy) return;
+        if (!pass.value) { msg.textContent = '合言葉を入れてください。'; pass.focus(); return; }
+        received.busy = true; btn.disabled = true; msg.textContent = '';
+        const r = await openBox(f.box, pass.value);
+        received.busy = false;
+        if (!r) { btn.disabled = false; msg.textContent = '合言葉が違います。'; pass.select(); return; }
+        received.items = cleanBoxItems(r.items);
+        ctx.rerender('#box-list-title');
+      },
+    });
+    pass.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) btn.click(); });
+    const day = f.at ? formatDateJa(todayKey(new Date(f.at))) : '';
+    parts.push(
+      h('p', { class: 'phone-lead', id: 'box-which', text: `${f.owner ? `${f.owner}さんの` : ''}安心ボックスです${day ? `（${day}に預けたもの）` : ''}。` }),
+      h('section', { class: 'group vault-form' }, field('合言葉', pass), msg, btn),
+      h('div', { class: 'btn-row' }, pick, fileInput));
+  } else {
+    const items = received.items;
+    parts.push(h('section', { class: 'group', 'aria-labelledby': 'box-list-title' },
+      h('h2', { class: 'goal-group-title', id: 'box-list-title', tabindex: '-1', text: received.file.owner ? `${received.file.owner}さんの安心ボックス` : '安心ボックスの中身' }),
+      h('ul', { class: 'group-body list vault-list' },
+        items.length ? items.map((it) => {
+          const secret = h('span', { class: 'vault-secret', text: '••••••' });
+          const show = h('button', {
+            type: 'button', class: 'btn btn-small btn-quiet', 'aria-pressed': 'false', text: '見る',
+            'aria-label': `「${it.name}」の番号・パスワードを見る`,
+            onclick: () => {
+              const on = show.getAttribute('aria-pressed') !== 'true';
+              secret.textContent = on ? it.secret : '••••••';
+              show.setAttribute('aria-pressed', String(on));
+              show.textContent = on ? '隠す' : '見る';
+            },
+          });
+          return h('li', { class: 'vault-item' },
+            h('span', { class: 'list-row-text' },
+              h('span', { class: 'list-row-title', text: it.name || '（名前なし）' }),
+              it.kind || it.login ? h('span', { class: 'list-row-sub', text: [it.kind, it.login].filter(Boolean).join('・') }) : null,
+              secret,
+              it.note ? h('span', { class: 'list-row-sub', text: it.note }) : null),
+            show);
+        }) : h('li', { class: 'vault-empty' }, h('p', { text: '何も入っていません。' }))),
+      h('div', { class: 'btn-row vault-actions' },
+        h('button', { type: 'button', class: 'btn btn-quiet', id: 'box-close', text: '閉じる', onclick: () => { received.items = null; ctx.rerender('#box-pass'); } }))));
+  }
+  append(main, ...parts);
 }

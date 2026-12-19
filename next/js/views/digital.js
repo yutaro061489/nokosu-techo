@@ -1,6 +1,6 @@
-import { h, append, icon, nextId, confirmDialog, announce, printContent } from '../dom.js';
+import { h, append, icon, nextId, confirmDialog, announce } from '../dom.js';
 import { notice, fieldInput, pageHero } from '../components.js';
-import { uid, looksLikePassword, ownerName,
+import { uid, looksLikePassword,
 } from '../logic.js';
 import {
   DIGITAL_GROUPS, DIGITAL_WISHES, DIGITAL_PAYMENTS, NOKEEP_ACTIONS,
@@ -133,27 +133,9 @@ function groupSection(group, ctx, rerender) {
   return details;
 }
 
-function spareKeyCard(k, ownerName) {
-  return h('div', { class: 'spare-card' },
-    h('p', { class: 'spare-card-title' }, h('span', { class: 'spare-card-seal', 'aria-hidden': 'true', text: '鍵' }), 'スマホのスペアキー'),
-    h('dl', { class: 'spare-card-dl' },
-      h('div', null, h('dt', { text: '端末' }), h('dd', { text: k.device || '（未記入）' })),
-      h('div', null, h('dt', { text: '解除方法の置き場所' }), h('dd', { text: k.unlockHint || '（未記入）' })),
-      k.contact ? h('div', null, h('dt', { text: '困ったときの連絡先' }), h('dd', { text: k.contact })) : null),
-    h('p', { class: 'spare-card-foot', text: ownerName ? `${ownerName}　ネクスト手帖` : 'ネクスト手帖' }));
-}
-
 export function renderDigital(main, ctx) {
   const { store } = ctx;
   const rerender = (sel) => ctx.rerender(sel);
-  const k = store.state.digital.spareKey;
-
-  const preview = h('div', { class: 'spare-preview', 'aria-label': 'カードの見本' }, spareKeyCard(k, ownerName(store.state)));
-  const updatePreview = () => preview.replaceChildren(spareKeyCard(store.state.digital.spareKey, ownerName(store.state)));
-  const setKey = (key) => (v) => {
-    store.update((s) => { s.digital.spareKey[key] = v; });
-    updatePreview();
-  };
 
   const noKeep = store.state.digital.noKeep;
 
@@ -166,18 +148,11 @@ export function renderDigital(main, ctx) {
       h('h2', { class: 'section-title', id: 'dg-title', text: '使っているサービス' }),
       h('div', { class: 'dgroups' }, DIGITAL_GROUPS.map((g) => groupSection(g, ctx, rerender)))),
 
+    // スマホのスペアキー（財布に入れるカード）は「スマホの鍵」へ移した（2026-12-19）
     h('section', { class: 'section', 'aria-labelledby': 'sk-title' },
-      h('h2', { class: 'section-title', id: 'sk-title' }, icon('key'), h('span', { text: 'スマホのスペアキー' })),
-      h('p', { class: 'section-lead', text: '財布に入るカードを印刷します。' }),
-      h('div', { class: 'field-grid' },
-        fieldInput({ key: 'device', label: '端末の名前', type: 'text', placeholder: '例：iPhone（黒いケース）' }, k.device, setKey('device')),
-        fieldInput({ key: 'unlockHint', label: '解除方法の置き場所', type: 'text', placeholder: '例：寝室の金庫の中の封筒' }, k.unlockHint, setKey('unlockHint')),
-        fieldInput({ key: 'contact', label: '困ったときの連絡先（任意）', type: 'text', placeholder: '例：長女 花子' }, k.contact, setKey('contact'))),
-      preview,
-      h('button', {
-        type: 'button', class: 'btn btn-primary needs-print',
-        onclick: () => printContent(h('div', { class: 'print-cards' }, spareKeyCard(store.state.digital.spareKey, ownerName(store.state)), spareKeyCard(store.state.digital.spareKey, ownerName(store.state))), 'card'),
-      }, icon('print'), h('span', { text: 'カードを印刷' }))),
+      h('h2', { class: 'section-title', id: 'sk-title', text: 'スマホのスペアキー' }),
+      h('p', { class: 'section-lead', text: 'スマホを開ける番号の置き場所と、財布に入れるカードは「スマホの鍵」で準備します。' }),
+      h('a', { class: 'btn btn-secondary', href: '#/phone', text: 'スマホの鍵を開く' })),
 
     h('section', { class: 'section', 'aria-labelledby': 'nk-title' },
       h('h2', { class: 'section-title', id: 'nk-title', text: '残さないもの' }),

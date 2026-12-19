@@ -1748,3 +1748,27 @@ main h1, main h2, .page-title, .show-step, .goal-group-title, .lv-title, .lv-num
 .top-stage-num { font-feature-settings: "palt" 0; letter-spacing: 0.04em; }
 /* 見出しの中の札はゴシックのまま */
 main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
+
+/* ══ 2026-12-19「スマホのロックを開くメカニズムを明確に」══
+   スマホの鍵：4つの準備を順に。番号の丸が、済むと ✓ に（目標の一歩と同じ考え方） */
+.phone-lead { font-size: 1rem; line-height: 1.75; color: var(--label); margin: 0 0 24px; max-width: 40em; }
+.phone-steps { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 20px; }
+.phone-step { display: grid; gap: 14px; padding: 20px 20px 22px; background: var(--cell); border-radius: var(--r-group); }
+.phone-step-head { display: flex; align-items: center; gap: 14px; }
+.phone-step-mark { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 2px solid var(--btn-fill); color: var(--btn-fill); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; background: #fff; }
+.phone-step.is-done .phone-step-mark { background: var(--btn-fill); color: #fff; }
+.phone-step-title { margin: 0; font-size: 1.3rem; line-height: 1.4; }
+.phone-step-text { margin: 0; line-height: 1.75; }
+.phone-step-state { margin: 0; font-weight: 700; color: var(--label-2); }
+.phone-step-state:empty, .phone-box-warn:empty { display: none; }
+.phone-step .spare-preview { margin: 0; }
+.phone-step .field-grid { margin: 0; }
+.phone-step > .btn, .phone-box > .btn { justify-self: start; }
+.phone-box { display: grid; gap: 14px; }
+.phone-box .notice { margin: 0; }
+/* 備え：スマホの鍵の行は、3つの段より上に */
+.phone-entry { margin-bottom: 28px; }
+.phone-entry .group-body { background: #fff; box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); }
+.phone-step .notice-text { font-size: 1rem; line-height: 1.7; }
+.phone-box-warn { margin: 0; font-size: 1rem; font-weight: 700; }

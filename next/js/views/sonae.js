@@ -4,6 +4,7 @@ import { h, append, icon, SHARE_MODE } from '../dom.js';
 import { pageHead, progressBar } from '../components.js';
 import { overallProgress, disclosureWarnings, backupReminder, isAnswered } from '../logic.js';
 import { NOTE_SETS, questionById } from '../questions.js';
+import { phoneProgress } from './phone.js';
 
 export function sonaeRow({ href, title, sub, bar, id }) {
   return h('li', null, h('a', { class: 'list-row sonae-row', href, id },
@@ -51,8 +52,13 @@ export function renderSonae(main, ctx) {
   // 上は「これから」と同じ紺の舞台。1つめの段のカードが舞台に重なる
   const head = pageHead('備え');
   head.classList.add('top-stage');
+  // スマホの鍵：このアプリの前提の目的なので、3つの段より上に置く（2026-12-19）
+  const ph = phoneProgress(state);
   append(main,
     head,
+    h('section', { class: 'group phone-entry', 'aria-label': 'スマホの鍵' },
+      h('ul', { class: 'group-body list' },
+        row({ href: '#/phone', id: 'phone-link', title: 'スマホの鍵', sub: `${ph.total}つの準備のうち${ph.done}つ`, bar: ph.done / ph.total }))),
     levelCard('lv1-title', 1, null, 'img/covers/person-3.jpg',
       row({ href: '#/note/level1', id: 'lv1-link', title: lv1.name, sub: `${lv1qs.length}問のうち${lv1done}問`, bar: lv1qs.length ? lv1done / lv1qs.length : 0 })),
     levelCard('lv2-title', 2, null, 'img/covers/person-1.jpg',

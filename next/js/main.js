@@ -7,7 +7,8 @@ import { demoState, isDemoSample } from './demo.js';
 import { pageHead } from './components.js';
 import { renderGoals, renderGoal, renderGoalNew } from './views/goals.js';
 import { renderSonae } from './views/sonae.js';
-import { renderVault, closeVault } from './views/vault.js';
+import { renderVault, closeVault, renderBoxReceived, closeReceived } from './views/vault.js';
+import { renderPhone } from './views/phone.js';
 import { renderWill } from './views/will.js';
 import { renderNoteIndex, renderNoteList, renderNoteStep } from './views/note.js';
 import { renderDigital } from './views/digital.js';
@@ -27,6 +28,8 @@ const NAV = [
   { route: 'home', label: 'これから', main: true },
   { route: 'sonae', label: '備え', main: true },
   { route: 'navi', label: 'ご家族の方へ', main: true },
+  // 2026-12-19：スマホにロックがかかっても家族に届くようにする準備（このアプリの前提の目的）
+  { route: 'phone', label: 'スマホの鍵' },
   { route: 'note', label: '手帖' },
   { route: 'vault', label: '安心ボックス' },
   { route: 'digital', label: 'デジタル' },
@@ -208,7 +211,7 @@ const afterRender = [];
 // 同じタブの中で深くなれば forward、浅くなれば back、別のタブなら tab。同じ画面の描き直しでは動かさない
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // タブバーにない画面は、どの画面の「奥」にあるか（ホームの一覧やメニューから開く）
-const PARENT = { goal: 'home', note: 'sonae', vault: 'sonae', will: 'sonae', digital: 'sonae', disclosure: 'sonae', letters: 'sonae', export: 'sonae', settings: 'sonae', guide: 'sonae', read: 'navi' };
+const PARENT = { goal: 'home', note: 'sonae', vault: 'sonae', phone: 'sonae', box: 'navi', will: 'sonae', digital: 'sonae', disclosure: 'sonae', letters: 'sonae', export: 'sonae', settings: 'sonae', guide: 'sonae', read: 'navi' };
 const tabOf = (seg) => PARENT[seg] || seg;
 function navKind(prevKey, nextKey) {
   if (!prevKey) return null;
@@ -268,6 +271,7 @@ function renderPage({ focusSelector } = {}) {
   store.flush();
   // 安心ボックスは、その画面を離れたら閉じる（中身を画面の外に残さない）
   if (route !== 'vault') closeVault();
+  if (route !== 'box') closeReceived();
 
   clear(main);
   main.className = 'main';
@@ -282,6 +286,8 @@ function renderPage({ focusSelector } = {}) {
         break;
       case 'sonae': renderSonae(main, ctx); break;
       case 'vault': renderVault(main, ctx); break;
+      case 'phone': renderPhone(main, ctx); break;
+      case 'box': renderBoxReceived(main, ctx); break;
       case 'will': renderWill(main, ctx); break;
       case 'note':
         if (!parts[1]) renderNoteIndex(main, ctx);
@@ -310,7 +316,7 @@ function renderPage({ focusSelector } = {}) {
     );
   }
 
-  updateNav(route === 'read' ? 'navi' : route); // 「手帖を読む」は「もしも」の中の画面
+  updateNav(route === 'read' || route === 'box' ? 'navi' : route); // 「手帖を読む」は「もしも」の中の画面
   if (document.body.classList.contains('menu-open')) setMenu(false);
   // 1問ずつモードでは「戻る・あとで・次へ」を画面下に固定するので、タブバーをしまう
   document.body.classList.toggle('is-step', main.classList.contains('has-stepbar'));

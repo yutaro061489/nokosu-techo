@@ -63,3 +63,35 @@ export async function shareOrSave(html, filename, title) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'saved';
 }
+
+/**
+ * 安心ボックスを、鍵をかけたまま 1 つの HTML ファイルにする（スマホの鍵の3つめ）。
+ * 開くと、何のファイルかと開き方が読める（動くスクリプトは入れない。iPhone のプレビューでも読めるように）。
+ * 中身は合言葉がないと読めない。開くのはアプリの「預かった安心ボックス」の画面（openUrl）。
+ */
+export function boxHtml({ box, owner, at, openUrl }) {
+  const who = owner ? `${owner}さん` : '';
+  const title = `${who}の安心ボックス`.replace(/^の/, '');
+  const data = JSON.stringify({ kind: 'nokosu-box', v: 1, owner: owner || '', at, box: { salt: box.salt, iv: box.iv, ct: box.ct } })
+    .replace(/</g, '\\u003c');
+  const day = new Date(at);
+  const dayText = Number.isNaN(day.getTime()) ? '' : `${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日`;
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><style>${SHEET_CSS}
+ol{padding-left:1.4em;display:grid;gap:6px}a{color:#0066cc;word-break:break-all}</style></head>
+<body><article class="sheet">
+<header class="sheet-head"><p class="sheet-brand">ネクスト手帖</p><h2 class="sheet-title">${esc(title)}</h2>
+${dayText ? `<dl class="sheet-meta"><div><dt>預けた日</dt><dd>${dayText}</dd></div></dl>` : ''}</header>
+<p>このファイルには、${esc(who || '持ち主')}のスマホやパソコンを開ける番号とパスワードが、鍵をかけた形で入っています。合言葉がないと、誰も読めません。</p>
+<section class="sheet-section"><h3 class="sheet-h">開くとき</h3>
+<ol><li>次のページを開きます。<br><a href="${esc(openUrl)}">${esc(openUrl)}</a></li>
+<li>「ファイルを選ぶ」で、このファイルを選びます。</li>
+<li>${esc(who || '持ち主')}から聞いた合言葉を入れます。</li></ol></section>
+<section class="sheet-section"><h3 class="sheet-h">しまっておくとき</h3>
+<p>このファイルは消さずに、しまっておいてください。新しいファイルが届いたら、古いものは消してかまいません。</p></section>
+</article>
+<script type="application/json" id="nokosu-box">${data}</script>
+</body></html>`;
+}
