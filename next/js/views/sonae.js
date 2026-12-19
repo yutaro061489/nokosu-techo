@@ -56,9 +56,14 @@ export function renderSonae(main, ctx) {
   const ph = phoneProgress(state);
   append(main,
     head,
-    h('section', { class: 'group phone-entry', 'aria-label': 'スマホの鍵' },
+    // 12/19「写真いりのC」：3つの段と同じ、写真の帯つきのカード（段ではないので大きな数字は置かない）
+    h('section', { class: 'group lv-card phone-entry', 'aria-labelledby': 'phone-entry-title' },
+      h('div', { class: 'lv-photo' },
+        h('img', { class: 'lv-img', src: 'img/photo-digital.jpg', alt: '', decoding: 'async' }),
+        h('span', { class: 'lv-shade', 'aria-hidden': 'true' }),
+        h('h2', { class: 'lv-title', id: 'phone-entry-title', text: 'スマホの鍵' })),
       h('ul', { class: 'group-body list' },
-        row({ href: '#/phone', id: 'phone-link', title: 'スマホの鍵', sub: `${ph.total}つの準備のうち${ph.done}つ`, bar: ph.done / ph.total }))),
+        row({ href: '#/phone', id: 'phone-link', title: '家族に番号と連絡先を渡す', sub: `${ph.total}つの準備のうち${ph.done}つ`, bar: ph.done / ph.total }))),
     levelCard('lv1-title', 1, null, 'img/covers/person-3.jpg',
       row({ href: '#/note/level1', id: 'lv1-link', title: lv1.name, sub: `${lv1qs.length}問のうち${lv1done}問`, bar: lv1qs.length ? lv1done / lv1qs.length : 0 })),
     levelCard('lv2-title', 2, null, 'img/covers/person-1.jpg',

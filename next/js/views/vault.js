@@ -3,7 +3,7 @@
 // 開いている間だけ、中身を画面の中（メモリ）に持つ。ほかの画面へ移ると閉じる。
 
 import { h, append, icon, announce, nextId, DEMO_MODE } from '../dom.js';
-import { pageHead, notice } from '../components.js';
+import { pageHead, photoHead, notice } from '../components.js';
 import { uid, parseBoxFile, cleanBoxItems, formatDateJa, todayKey } from '../logic.js';
 import { b64, newSalt, deriveKey, encryptItems, openBox } from '../box-crypto.js';
 
@@ -245,7 +245,7 @@ export function renderBoxReceived(main, ctx) {
   const msg = h('p', { class: 'field-warn', role: 'alert' });
   const parts = [
     h('p', { class: 'crumb' }, h('a', { href: '#/navi', text: 'ご家族の方へ戻る', dataset: { back: 'ご家族へ' } })),
-    pageHead('預かった安心ボックス'),
+    photoHead('預かった安心ボックス', 'img/photo-digital.jpg'),
   ];
   if (!window.crypto?.subtle) {
     append(main, ...parts, notice('warn', 'このブラウザでは開けません。新しいブラウザで開いてください。'));
@@ -270,7 +270,7 @@ export function renderBoxReceived(main, ctx) {
   if (!received.file) {
     parts.push(
       h('p', { class: 'phone-lead', text: '本人から預かったファイルを選び、本人から聞いた合言葉を入れると、スマホやパスワードの番号が見られます。この端末には保存しません。' }),
-      h('section', { class: 'group vault-form' }, pick, fileInput, msg));
+      h('section', { class: 'group vault-form phone-sheet' }, pick, fileInput, msg));
   } else if (!received.items) {
     const f = received.file;
     const pass = h('input', { class: 'input', type: 'password', id: 'box-pass', autocomplete: 'off', maxlength: 100 });
@@ -291,11 +291,11 @@ export function renderBoxReceived(main, ctx) {
     const day = f.at ? formatDateJa(todayKey(new Date(f.at))) : '';
     parts.push(
       h('p', { class: 'phone-lead', id: 'box-which', text: `${f.owner ? `${f.owner}さんの` : ''}安心ボックスです${day ? `（${day}に預けたもの）` : ''}。` }),
-      h('section', { class: 'group vault-form' }, field('合言葉', pass), msg, btn),
+      h('section', { class: 'group vault-form phone-sheet' }, field('合言葉', pass), msg, btn),
       h('div', { class: 'btn-row' }, pick, fileInput));
   } else {
     const items = received.items;
-    parts.push(h('section', { class: 'group', 'aria-labelledby': 'box-list-title' },
+    parts.push(h('section', { class: 'group phone-sheet-list', 'aria-labelledby': 'box-list-title' },
       h('h2', { class: 'goal-group-title', id: 'box-list-title', tabindex: '-1', text: received.file.owner ? `${received.file.owner}さんの安心ボックス` : '安心ボックスの中身' }),
       h('ul', { class: 'group-body list vault-list' },
         items.length ? items.map((it) => {

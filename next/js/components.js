@@ -16,6 +16,16 @@ export function pageHead(title, lead, ...extra) {
     extra);
 }
 
+/** 写真を敷いた大きな見出し（2026-12-19「スマホの鍵」を「写真いりのC」に）。写真は飾りなので読み上げない */
+export function photoHead(title, photo, ...extra) {
+  const head = pageHead(title, null, ...extra);
+  head.classList.add('top-stage');
+  return h('div', { class: 'photo-head' },
+    h('img', { class: 'photo-head-img', src: photo, alt: '', decoding: 'async' }),
+    h('span', { class: 'photo-head-shade', 'aria-hidden': 'true' }),
+    head);
+}
+
 /** 機能の画面の見出し（iOS 風では pageHead と同じ大きなタイトル。opts は互換のため受け取るだけ） */
 export function pageHero(_opts, title, lead, ...extra) {
   return pageHead(title, lead, ...extra);

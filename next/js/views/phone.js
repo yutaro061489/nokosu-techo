@@ -6,7 +6,7 @@
 // 法律事務所に預ける形（案3）も、預ける相手に事務所を書けば、同じファイルで預けられる（事務所側の流れは未定）。
 
 import { h, append, announce, printContent } from '../dom.js';
-import { pageHead, notice } from '../components.js';
+import { photoHead, notice } from '../components.js';
 import { phoneSteps, boxStale, ownerName, getPeople, formatDateJa, todayKey } from '../logic.js';
 import { boxHtml, shareOrSave } from '../sheet-file.js';
 
@@ -41,11 +41,11 @@ export function renderPhone(main, ctx) {
   const { store } = ctx;
   const st = () => store.state;
 
-  // 上：4つのうちいくつ済んだか（これからの目標と同じ、数字と黄色い棒）
+  // 上：写真に、4つのうちいくつ済んだか（これからの目標と同じ、数字と黄色い棒）
+  // 2026-12-19「写真いりのC」：上に写真、4つの準備は1枚の白い紙に。済んだら数字に朱色の「済」の印
   const num = h('span', { class: 'top-stage-num' });
   const fill = h('span', { class: 'top-stage-fill' });
-  const head = pageHead('スマホの鍵', null, h('div', { class: 'top-stage-progress' }, num, h('span', { class: 'top-stage-bar', 'aria-hidden': 'true' }, fill)));
-  head.classList.add('top-stage');
+  const head = photoHead('スマホの鍵', 'img/photo-digital.jpg', h('div', { class: 'top-stage-progress' }, num, h('span', { class: 'top-stage-bar', 'aria-hidden': 'true' }, fill)));
 
   const steps = [];
   const step = (n, title, ...body) => {
@@ -66,7 +66,6 @@ export function renderPhone(main, ctx) {
     s.forEach((x, i) => {
       const o = steps[i];
       o.el.classList.toggle('is-done', x.done);
-      o.mark.textContent = x.done ? '✓' : String(o.n);
       o.sr.textContent = `${o.n}つめ${x.done ? '（済み）' : ''}　`;
     });
     num.textContent = `${done} / ${s.length}`;

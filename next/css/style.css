@@ -1749,16 +1749,35 @@ main h1, main h2, .page-title, .show-step, .goal-group-title, .lv-title, .lv-num
 /* 見出しの中の札はゴシックのまま */
 main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
 
-/* ══ 2026-12-19「スマホのロックを開くメカニズムを明確に」══
-   スマホの鍵：4つの準備を順に。番号の丸が、済むと ✓ に（目標の一歩と同じ考え方） */
-.phone-lead { font-size: 1rem; line-height: 1.75; color: var(--label); margin: 0 0 24px; max-width: 40em; }
-.phone-steps { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 20px; }
-.phone-step { display: grid; gap: 14px; padding: 20px 20px 22px; background: var(--cell); border-radius: var(--r-group); }
-.phone-step-head { display: flex; align-items: center; gap: 14px; }
-.phone-step-mark { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  border: 2px solid var(--btn-fill); color: var(--btn-fill); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; background: #fff; }
-.phone-step.is-done .phone-step-mark { background: var(--btn-fill); color: #fff; }
-.phone-step-title { margin: 0; font-size: 1.3rem; line-height: 1.4; }
+/* ══ 2026-12-19「スマホのロックを開くメカニズムを明確に」→ 同日「写真いりのC」══
+   ・上は写真に、題名と「1 / 4」を白い字で（備えの段のカードと同じ写真と影）
+   ・4つの準備は1枚の白い紙にまとめ、線で区切る。左に大きな明朝の数字
+   ・済んだら、数字を薄くして朱色の「済」の印を押す（書類に押すはんこのように）。朱色はこの印にだけ使う */
+:root { --shu: #c4493a; }
+.photo-head { position: relative; display: flex; align-items: flex-end; height: clamp(12.5rem, 56vw, 20rem); margin: 4px 0 22px;
+  border-radius: var(--r-group); overflow: hidden; background: #1a2e49; }
+.photo-head-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.photo-head-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 28%, rgba(16, 30, 48, 0.8) 100%); }
+.photo-head .page-head.top-stage { position: relative; width: 100%; margin: 0; padding: 18px 20px 20px; }
+.photo-head .page-title { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+.photo-head .top-stage-progress { margin-top: 12px; }
+.photo-head .top-stage-num { color: #fff; }
+.photo-head .top-stage-bar { background: rgba(255, 255, 255, 0.32); }
+.phone-lead { font-size: 1rem; line-height: 1.75; color: var(--label); margin: 0 0 22px; max-width: 40em; }
+.phone-steps, .phone-sheet, .phone-sheet-list .group-body { background: #fff; border-radius: var(--r-group); box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); }
+.phone-steps { list-style: none; margin: 0 0 40px; padding: 4px 20px; }
+.phone-step { position: relative; display: grid; gap: 14px; padding: 22px 0 24px; border-top: 1px solid var(--sep); }
+/* スマホでは、数字の横は見出しだけ。説明と入力欄は横いっぱいに（行が短く切れて読みにくくならないように） */
+.phone-step-head { min-height: 2.9rem; padding-left: 3.6rem; display: flex; align-items: center; }
+.phone-step:first-child { border-top: 0; }
+.phone-step-mark { position: absolute; left: 0; top: 22px; width: 3rem; text-align: center;
+  font-family: var(--font-head); font-weight: 600; font-size: 2.7rem; line-height: 1; color: var(--label); font-variant-numeric: tabular-nums; }
+.phone-step.is-done .phone-step-mark { color: #c9ced6; }
+.phone-step.is-done .phone-step-mark::after { content: "済"; position: absolute; left: 50%; top: 50%; width: 2.8rem; height: 2.8rem; margin: -1.4rem 0 0 -1.4rem;
+  display: grid; place-items: center; border: 3px solid var(--shu); border-radius: 50%; background: rgba(255, 255, 255, 0.65);
+  color: var(--shu); font-family: var(--font-head); font-weight: 700; font-size: 1.4rem; line-height: 1; transform: rotate(-12deg); }
+.phone-step-title { margin: 0; font-size: 1.3rem; line-height: 1.4; word-break: auto-phrase; text-wrap: balance; }
+.phone-step-text, .phone-lead { word-break: auto-phrase; text-wrap: pretty; }
 .phone-step-text { margin: 0; line-height: 1.75; }
 .phone-step-state { margin: 0; font-weight: 700; color: var(--label-2); }
 .phone-step-state:empty, .phone-box-warn:empty { display: none; }
@@ -1767,8 +1786,18 @@ main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
 .phone-step > .btn, .phone-box > .btn { justify-self: start; }
 .phone-box { display: grid; gap: 14px; }
 .phone-box .notice { margin: 0; }
-/* 備え：スマホの鍵の行は、3つの段より上に */
-.phone-entry { margin-bottom: 28px; }
-.phone-entry .group-body { background: #fff; box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); }
 .phone-step .notice-text { font-size: 1rem; line-height: 1.7; }
 .phone-box-warn { margin: 0; font-size: 1rem; font-weight: 700; }
+/* 白い紙の中の入力欄は、線で見せる */
+:is(.phone-steps, .phone-sheet) .input { background-color: #fff; box-shadow: inset 0 0 0 1.5px #d4d8dc; }
+:is(.phone-steps, .phone-sheet) .input:focus { box-shadow: 0 0 0 3px var(--focus); }
+.phone-sheet { padding: 20px; }
+@media (max-width: 400px) { .phone-steps { padding: 4px 16px; } }
+@media (min-width: 600px) {
+  .phone-step { padding-left: 3.9rem; }
+  .phone-step-head { min-height: 0; padding-left: 0; display: block; }
+  .phone-step-title { padding-top: 7px; }
+}
+/* 備え：スマホの鍵は、3つの段より上に、同じ写真の帯つきのカードで */
+.phone-entry { margin-bottom: 28px; }
+.phone-entry .lv-img { object-position: 50% 28%; }
