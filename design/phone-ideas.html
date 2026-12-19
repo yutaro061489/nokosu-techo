@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スマホの鍵の色と背景 3案｜ネクスト手帖</title>
+<style>
+  :root {
+    --bg: #fdfbf7; --cell: #f2f1e9; --label: #1a2e49; --label-2: #56657a; --tint: #5195c4; --btn: #3078aa;
+    --wash: #e6f0f8; --sun: #f1b25c; --sep: #e2e0d6; --shu: #c4493a;
+    --head: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ecebe4; color: var(--label); font-family: var(--ui); font-size: 17px; line-height: 1.6; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 32px 20px 60px; }
+  .page-h1 { font-family: var(--head); font-weight: 600; font-size: 1.9rem; margin: 0 0 8px; }
+  .page-lead { margin: 0 0 28px; max-width: 46em; }
+  .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  @media (max-width: 1100px) { .opts { grid-template-columns: 1fr; justify-items: center; } }
+  .opt { width: 100%; max-width: 390px; display: grid; gap: 12px; }
+  .opt-h { margin: 0; font-size: 1.25rem; }
+  .rec { display: inline-block; margin-left: 8px; padding: 0 12px; border-radius: 999px; background: var(--btn); color: #fff; font-size: 0.95rem; vertical-align: 2px; }
+  .opt-p { margin: 0; }
+
+  /* スマホの枠 */
+  .phone { width: 100%; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 8px #1a2e49, 0 18px 40px rgba(26, 46, 73, 0.25); background: var(--bg); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 4px; }
+  .back { color: var(--btn); font-size: 0.95rem; }
+  .menu { padding: 8px 16px; border-radius: 999px; background: var(--wash); font-weight: 700; font-size: 0.95rem; }
+  .scr { padding: 6px 16px 28px; }
+  h1, h2 { font-family: var(--head); font-weight: 600; margin: 0; }
+  .t { font-size: 2.1rem; line-height: 1.2; }
+  .lead, .tx, .opt-p, .page-lead { word-break: auto-phrase; text-wrap: pretty; }
+  .prog { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-top: 12px; }
+  .num { font-family: var(--head); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; }
+  .track { height: 12px; border-radius: 999px; background: rgba(26, 46, 73, 0.1); overflow: hidden; }
+  .fill { display: block; height: 100%; width: 25%; border-radius: inherit; background: var(--sun); }
+  .lead { margin: 16px 0 20px; line-height: 1.75; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .step { display: grid; gap: 10px; }
+  .sh { display: flex; align-items: center; gap: 12px; }
+  .st { font-size: 1.25rem; line-height: 1.4; word-break: auto-phrase; text-wrap: balance; }
+  .tx { margin: 0; line-height: 1.7; }
+  .lbl { font-weight: 700; font-size: 0.95rem; margin-bottom: -4px; }
+  .in { border: 1.5px solid #d9dde2; border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .btn { justify-self: start; padding: 11px 20px; border-radius: 999px; background: var(--btn); color: #fff; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+  .btn2 { justify-self: start; padding: 11px 20px; border-radius: 999px; background: var(--wash); color: #2a6a98; font-weight: 700; }
+  .card { border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(26, 46, 73, 0.12); padding: 10px 14px; font-size: 0.95rem; }
+  .card b { display: block; }
+  .card span { color: var(--label-2); font-size: 0.95rem; }
+
+  /* ── 案A：写真と白い紙 ── */
+  .a .hero { position: relative; height: 230px; border-radius: 20px; overflow: hidden; margin-top: 6px; background: #1a2e49; }
+  .a .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .a .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 30, 48, 0) 30%, rgba(16, 30, 48, 0.78) 100%); }
+  .a .hero-in { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; color: #fff; }
+  .a .hero .t { color: #fff; }
+  .a .hero .num { color: #fff; }
+  .a .hero .track { background: rgba(255, 255, 255, 0.3); }
+  .a .steps { gap: 0; }
+  .a .step { background: #fff; border-radius: 20px; padding: 18px 18px 20px; box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); position: relative; }
+  .a .step + .step { margin-top: 26px; }
+  /* 1→2→3→4 をつなぐ線 */
+  .a .step + .step::before { content: ""; position: absolute; left: 37px; top: -26px; height: 26px; border-left: 3px dotted var(--tint); }
+  .a .mk { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 2px solid var(--tint); color: var(--btn); background: #fff; }
+  .a .done .mk { background: var(--btn); border-color: var(--btn); color: #fff; }
+  .a .next .mk { background: var(--sun); border-color: var(--sun); color: var(--label); }
+
+  /* ── 案B：淡い青の地 ── */
+  .b.phone { background: #e7f0f8; }
+  .b .menu { background: #fff; }
+  .b .track { background: #fff; }
+  .b .steps { gap: 16px; }
+  .b .step { background: #fff; border-radius: 20px; padding: 16px 18px 20px; }
+  .b .sh { align-items: flex-start; gap: 14px; }
+  .b .mk { flex: none; font-family: var(--head); font-weight: 600; font-size: 3rem; line-height: 0.95; color: var(--tint); width: 2.2rem; text-align: center; }
+  .b .done .mk { width: 2.4rem; height: 2.4rem; margin-top: 4px; border-radius: 50%; background: var(--sun); color: #fff; font-family: var(--ui); font-size: 1.3rem; font-weight: 800; display: grid; place-items: center; }
+  .b .done { box-shadow: inset 0 0 0 2px var(--sun); }
+  .b .st { padding-top: 6px; }
+  .b .card { box-shadow: 0 0 0 1px #d6e3ee; }
+
+  /* ── 案C：一枚のチェックリストと「済」の印 ── */
+  .c .sheet { background: #fff; border-radius: 20px; box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); padding: 4px 18px; }
+  .c .step { position: relative; padding: 20px 0 22px 3.7rem; border-top: 1px solid var(--sep); }
+  .c .step:first-child { border-top: 0; }
+  .c .sh { display: block; }
+  .c .mk { position: absolute; left: 0; top: 18px; width: 3rem; font-family: var(--head); font-weight: 600; font-size: 2.6rem; line-height: 1; color: var(--label); text-align: center; }
+  .c .st { padding-top: 4px; }
+  .c .done .mk { color: #c9ced6; }
+  .c .done .mk::after { content: "済"; position: absolute; left: 50%; top: 50%; width: 2.7rem; height: 2.7rem; margin: -1.35rem 0 0 -1.35rem; border: 3px solid var(--shu); border-radius: 50%;
+    display: grid; place-items: center; color: var(--shu); font-family: var(--head); font-weight: 700; font-size: 1.35rem; transform: rotate(-12deg); background: rgba(255, 255, 255, 0.6); }
+
+  .note { margin-top: 32px; padding: 18px 20px; border-radius: 16px; background: #fff; max-width: 56em; }
+  .note h2 { font-size: 1.2rem; margin-bottom: 6px; }
+  .note ul { margin: 0; padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="page-h1">「スマホの鍵」の色と背景　3案</h1>
+  <p class="page-lead">いまは、クリームの地に灰色がかった面が重なって、全体がぼんやりしています。「家族に鍵を渡す準備」という中身に合わせて、色と背景を3通り考えました。どれも1つめが済んで、2つめが「次」の状態です（テスト用の架空の値）。</p>
+
+  <div class="opts">
+    <!-- 案A -->
+    <section class="opt">
+      <h2 class="opt-h">案A　写真と白い紙<span class="rec">おすすめ</span></h2>
+      <p class="opt-p">上にスマホを見る夫婦の写真。備えの段のカードと同じ白い紙に、1→2→3→4 を点線でつなぎます。済んだ丸は青、次の丸は黄色。</p>
+      <div class="phone a">
+        <div class="bar"><span class="back">‹ 備え</span><span class="menu">メニュー</span></div>
+        <div class="scr">
+          <div class="hero"><img src="../app/img/photo-digital.jpg" alt="">
+            <div class="hero-in"><h1 class="t">スマホの鍵</h1>
+              <div class="prog"><span class="num">1 / 4</span><span class="track"><span class="fill"></span></span></div></div></div>
+          <p class="lead">スマホにロックがかかると、家族はアプリを見られません。番号と連絡先は、紙とファイルで前もって渡しておきます。</p>
+          <ol class="steps">
+            <li class="step done"><div class="sh"><span class="mk">✓</span><h2 class="st">番号を紙に書いて封筒にしまう</h2></div>
+              <div class="lbl">封筒の置き場所</div><div class="in">寝室の金庫の中</div></li>
+            <li class="step next"><div class="sh"><span class="mk">2</span><h2 class="st">財布に入れるカードを印刷する</h2></div>
+              <p class="tx">封筒の置き場所を書いたカードです。番号そのものは載りません。</p>
+              <div class="card"><span>解除方法の置き場所</span><b>寝室の金庫の中</b></div>
+              <span class="btn">カードを印刷</span></li>
+            <li class="step"><div class="sh"><span class="mk">3</span><h2 class="st">安心ボックスを預ける</h2></div>
+              <p class="tx">鍵をかけたままファイルにして、信頼できる人や事務所に預けます。</p><span class="btn">ファイルで渡す</span></li>
+            <li class="step"><div class="sh"><span class="mk">4</span><h2 class="st">連絡してほしい人を紙で渡す</h2></div>
+              <span class="btn2">受け渡しシートを作る</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 案B -->
+    <section class="opt">
+      <h2 class="opt-h">案B　淡い青の地</h2>
+      <p class="opt-p">この画面だけ、地を淡い青にして「大事な準備の場所」と分かるように。白いカードに、備えの写真と同じ大きな明朝の数字。済んだら黄色の ✓。</p>
+      <div class="phone b">
+        <div class="bar"><span class="back">‹ 備え</span><span class="menu">メニュー</span></div>
+        <div class="scr">
+          <h1 class="t">スマホの鍵</h1>
+          <div class="prog"><span class="num">1 / 4</span><span class="track"><span class="fill"></span></span></div>
+          <p class="lead">スマホにロックがかかると、家族はアプリを見られません。番号と連絡先は、紙とファイルで前もって渡しておきます。</p>
+          <ol class="steps">
+            <li class="step done"><div class="sh"><span class="mk">✓</span><h2 class="st">番号を紙に書いて封筒にしまう</h2></div>
+              <div class="lbl">封筒の置き場所</div><div class="in">寝室の金庫の中</div></li>
+            <li class="step"><div class="sh"><span class="mk">2</span><h2 class="st">財布に入れるカードを印刷する</h2></div>
+              <p class="tx">封筒の置き場所を書いたカードです。番号そのものは載りません。</p>
+              <div class="card"><span>解除方法の置き場所</span><b>寝室の金庫の中</b></div>
+              <span class="btn">カードを印刷</span></li>
+            <li class="step"><div class="sh"><span class="mk">3</span><h2 class="st">安心ボックスを預ける</h2></div>
+              <p class="tx">鍵をかけたままファイルにして、信頼できる人や事務所に預けます。</p><span class="btn">ファイルで渡す</span></li>
+            <li class="step"><div class="sh"><span class="mk">4</span><h2 class="st">連絡してほしい人を紙で渡す</h2></div>
+              <span class="btn2">受け渡しシートを作る</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 案C -->
+    <section class="opt">
+      <h2 class="opt-h">案C　1枚のチェックリスト</h2>
+      <p class="opt-p">4つを1枚の白い紙にまとめ、線で区切ります。左に大きな数字。済んだら朱色の「済」の印を押します（書類に押すはんこのように）。</p>
+      <div class="phone c">
+        <div class="bar"><span class="back">‹ 備え</span><span class="menu">メニュー</span></div>
+        <div class="scr">
+          <h1 class="t">スマホの鍵</h1>
+          <div class="prog"><span class="num">1 / 4</span><span class="track"><span class="fill"></span></span></div>
+          <p class="lead">スマホにロックがかかると、家族はアプリを見られません。番号と連絡先は、紙とファイルで前もって渡しておきます。</p>
+          <ol class="steps sheet">
+            <li class="step done"><div class="sh"><span class="mk">1</span><h2 class="st">番号を紙に書いて封筒にしまう</h2></div>
+              <div class="lbl">封筒の置き場所</div><div class="in">寝室の金庫の中</div></li>
+            <li class="step"><div class="sh"><span class="mk">2</span><h2 class="st">財布に入れるカードを印刷する</h2></div>
+              <p class="tx">封筒の置き場所を書いたカードです。番号そのものは載りません。</p>
+              <div class="card"><span>解除方法の置き場所</span><b>寝室の金庫の中</b></div>
+              <span class="btn">カードを印刷</span></li>
+            <li class="step"><div class="sh"><span class="mk">3</span><h2 class="st">安心ボックスを預ける</h2></div>
+              <p class="tx">鍵をかけたままファイルにして、信頼できる人や事務所に預けます。</p><span class="btn">ファイルで渡す</span></li>
+            <li class="step"><div class="sh"><span class="mk">4</span><h2 class="st">連絡してほしい人を紙で渡す</h2></div>
+              <span class="btn2">受け渡しシートを作る</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="note">
+    <h2>どの案でも同じにすること</h2>
+    <ul>
+      <li>色は今の手帖の色（紺の文字・青のボタン・黄色の進み具合・クリームの地）から選ぶ。案Cの朱色だけが新しい色。</li>
+      <li>「備え」のいちばん上の「スマホの鍵」の行と、「預かった安心ボックス」の画面も、選んだ案に合わせる。</li>
+      <li>パソコンでも端をそろえ、重ねたり段違いにしたりしない。</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
