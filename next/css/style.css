@@ -1752,8 +1752,7 @@ main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
 /* ══ 2026-12-19「スマホのロックを開くメカニズムを明確に」→ 同日「写真いりのC」══
    ・上は写真に、題名と「1 / 4」を白い字で（備えの段のカードと同じ写真と影）
    ・4つの準備は1枚の白い紙にまとめ、線で区切る。左に大きな明朝の数字
-   ・済んだら、数字を薄くして朱色の「済」の印を押す（書類に押すはんこのように）。朱色はこの印にだけ使う */
-:root { --shu: #c4493a; }
+   ・12/21「済じゃないほうがいい」→ 済んだら、数字が青い丸の ✓ に（朱色の「済」の印はやめた） */
 .photo-head { position: relative; display: flex; align-items: flex-end; height: clamp(12.5rem, 56vw, 20rem); margin: 4px 0 22px;
   border-radius: var(--r-group); overflow: hidden; background: #1a2e49; }
 .photo-head-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
@@ -1772,10 +1771,8 @@ main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
 .phone-step:first-child { border-top: 0; }
 .phone-step-mark { position: absolute; left: 0; top: 22px; width: 3rem; text-align: center;
   font-family: var(--font-head); font-weight: 600; font-size: 2.7rem; line-height: 1; color: var(--label); font-variant-numeric: tabular-nums; }
-.phone-step.is-done .phone-step-mark { color: #c9ced6; }
-.phone-step.is-done .phone-step-mark::after { content: "済"; position: absolute; left: 50%; top: 50%; width: 2.8rem; height: 2.8rem; margin: -1.4rem 0 0 -1.4rem;
-  display: grid; place-items: center; border: 3px solid var(--shu); border-radius: 50%; background: rgba(255, 255, 255, 0.65);
-  color: var(--shu); font-family: var(--font-head); font-weight: 700; font-size: 1.4rem; line-height: 1; transform: rotate(-12deg); }
+.phone-step.is-done .phone-step-mark { left: 0.1rem; top: 20px; width: 2.8rem; height: 2.8rem; display: grid; place-items: center; border-radius: 50%;
+  background: var(--btn-fill); color: #fff; font-family: var(--font-ui); font-size: 1.35rem; font-weight: 800; }
 .phone-step-title { margin: 0; font-size: 1.3rem; line-height: 1.4; word-break: auto-phrase; text-wrap: balance; }
 .phone-step-text, .phone-lead { word-break: auto-phrase; text-wrap: pretty; }
 .phone-step-text { margin: 0; line-height: 1.75; }

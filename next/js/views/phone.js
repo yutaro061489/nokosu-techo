@@ -42,7 +42,8 @@ export function renderPhone(main, ctx) {
   const st = () => store.state;
 
   // 上：写真に、4つのうちいくつ済んだか（これからの目標と同じ、数字と黄色い棒）
-  // 2026-12-19「写真いりのC」：上に写真、4つの準備は1枚の白い紙に。済んだら数字に朱色の「済」の印
+  // 2026-12-19「写真いりのC」：上に写真、4つの準備は1枚の白い紙に
+  // 12/21「済じゃないほうがいい」→ 済んだら、数字が青い丸の ✓ に（ほかの画面の一歩と同じ）
   const num = h('span', { class: 'top-stage-num' });
   const fill = h('span', { class: 'top-stage-fill' });
   const head = photoHead('スマホの鍵', 'img/photo-digital.jpg', h('div', { class: 'top-stage-progress' }, num, h('span', { class: 'top-stage-bar', 'aria-hidden': 'true' }, fill)));
@@ -66,6 +67,7 @@ export function renderPhone(main, ctx) {
     s.forEach((x, i) => {
       const o = steps[i];
       o.el.classList.toggle('is-done', x.done);
+      o.mark.textContent = x.done ? '✓' : String(o.n);
       o.sr.textContent = `${o.n}つめ${x.done ? '（済み）' : ''}　`;
     });
     num.textContent = `${done} / ${s.length}`;
