@@ -1,5 +1,6 @@
 import { h, append, nextId, confirmDialog, announce, printContent, icon, tileIcon } from '../dom.js';
 import { pageHero } from '../components.js';
+import { buildSendoffContent } from '../logic.js';
 import {
   buildNaviTasks, groupTasks, taskStatus, todayKey, formatDateJa, diffDays, isDateKey,
 } from '../logic.js';
@@ -61,7 +62,7 @@ function taskItem(task, ctx, today, onToggle, groupDue) {
 function printableList(groups, state, today) {
   return h('article', { class: 'sheet' },
     h('header', { class: 'sheet-head' },
-      h('p', { class: 'sheet-brand', text: 'のこす手帖' }),
+      h('p', { class: 'sheet-brand', text: 'next 手帖' }),
       h('h2', { class: 'sheet-title', text: '手続きのチェックリスト' }),
       h('dl', { class: 'sheet-meta' },
         state.navi.deathDate ? h('div', null, h('dt', { text: '基準日' }), h('dd', { text: formatDateJa(state.navi.deathDate) })) : null,
@@ -72,6 +73,29 @@ function printableList(groups, state, today) {
       h('ul', { class: 'sheet-checklist' }, g.tasks.map((t) => h('li', null,
         h('span', { class: 'sheet-box', text: state.navi.checked[t.id] ? '■' : '□' }),
         h('span', { text: `${t.title}${t.due ? `（${formatDateJa(t.due)}まで）` : ''}${t.where ? ` 窓口：${t.where}` : ''}` })))))));
+}
+
+/** 安心ボックスがあれば、開ける場所と「合言葉を伝えてある人」を出す */
+function vaultRow(state) {
+  if (!state.vault.box) return null;
+  const people = Array.isArray(state.answers['family.people']) ? state.answers['family.people'] : [];
+  const names = state.vault.holders.map((id) => people.find((p) => p.id === id)?.name).filter(Boolean);
+  return h('li', null, h('a', { class: 'list-row', href: '#/vault' },
+    h('span', { class: 'list-row-text' },
+      h('span', { class: 'list-row-title', text: '安心ボックスを開く' }),
+      h('span', { class: 'list-row-sub', text: names.length ? `合言葉を知っている人：${names.join('、')}` : 'パスワードがしまってあります。開けるには合言葉が要ります。' })),
+    h('span', { class: 'list-row-chevron', 'aria-hidden': 'true' }, icon('chevron'))));
+}
+
+function firstToTell(state) {
+  const groups = buildSendoffContent(state).categories.filter((c) => c.id !== 'words' && c.entries.length);
+  if (!groups.length) return [];
+  return [h('section', { class: 'navi-first', id: 'navi-first', 'aria-labelledby': 'navi-first-title' },
+    h('h2', { class: 'navi-group-title', id: 'navi-first-title', text: 'まず知らせてほしい人' }),
+    h('div', { class: 'phone-sheet navi-first-body' }, groups.map((g) => h('div', { class: 'navi-first-group' },
+      g.id === 'contact' ? null : h('h3', { class: 'navi-first-h', text: g.name }),
+      h('dl', { class: 'navi-first-dl' }, g.entries.map((e) => h('div', null,
+        h('dt', { text: e.title }), e.lines.map((l) => h('dd', { text: l }))))))))) ];
 }
 
 export function renderNavi(main, ctx) {
@@ -153,7 +177,16 @@ export function renderNavi(main, ctx) {
         tileIcon('book', 'blue'),
         h('span', { class: 'list-row-text' },
           h('span', { class: 'list-row-title', text: '手帖を読む' })),
+        h('span', { class: 'list-row-chevron', 'aria-hidden': 'true' }, icon('chevron')))),
+      vaultRow(store.state),
+      // 本人から鍵をかけたファイルを預かった人が、自分の端末で開く（2026-12-19）
+      h('li', null, h('a', { class: 'list-row', href: '#/box', id: 'navi-box' },
+        h('span', { class: 'list-row-text' },
+          h('span', { class: 'list-row-title', text: '預かった安心ボックスを開く' }),
+          h('span', { class: 'list-row-sub', text: '預かったファイルと合言葉で開きます' })),
         h('span', { class: 'list-row-chevron', 'aria-hidden': 'true' }, icon('chevron'))))),
+    // 12/23 監査：手続きより先に、知らせてほしい人と見送りの希望を出す（携わった人に見送ってもらうため）
+    ...firstToTell(store.state),
     h('div', { class: 'navi-date' },
       h('div', { class: 'navi-date-row' },
         h('label', { class: 'navi-date-label', for: dateId, text: '亡くなった日' }),

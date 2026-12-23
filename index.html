@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="1日1問から書ける終活ノート。無料・登録なし。書いた内容はどこにも送られません。">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="これからの目標と、いざというときの備えを書く手帖。無料・登録なし。書いた内容はどこにも送られません。">
+  <meta name="theme-color" content="#f2f2f7">
   <meta name="color-scheme" content="light">
-  <title>のこす手帖</title>
+  <title>next 手帖</title>
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="のこす手帖">
-  <meta property="og:title" content="のこす手帖">
-  <meta property="og:description" content="1日1問。無料・登録なし。書いた内容はどこにも送られません。">
+  <meta property="og:site_name" content="next 手帖">
+  <meta property="og:title" content="next 手帖">
+  <meta property="og:description" content="これからの目標と、いざというときの備え。無料・登録なし。書いた内容はどこにも送られません。">
   <meta property="og:url" content="https://yutaro061489.github.io/nokosu-techo/">
-  <meta property="og:image" content="https://yutaro061489.github.io/nokosu-techo/img/ogp.png">
+  <meta property="og:image" content="https://yutaro061489.github.io/nokosu-techo/img/ogp.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="のこす手帖">
+  <meta property="og:image:alt" content="next 手帖">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2324344f'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%23ffffff' font-family='serif'%3E%E5%B8%96%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="img/icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="のこす手帖">
+  <meta name="apple-mobile-web-app-title" content="next 手帖">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -34,17 +34,16 @@
     <div class="appbar-inner">
       <div class="appbar-left">
         <a class="nav-back" id="nav-back" href="#/home" hidden><span class="nav-back-icon" aria-hidden="true"></span><span class="nav-back-text"></span></a>
-        <a class="brand" href="#/home" aria-label="のこす手帖 ホームへ">
-          <img class="brand-mark" src="img/ill-note.png" alt="" width="320" height="320">
-          <span class="brand-name">のこす手帖</span>
+        <a class="brand" href="#/home" aria-label="next 手帖 ホームへ">
+          <span class="brand-name">next 手帖</span>
         </a>
       </div>
       <p class="appbar-title" id="appbar-title" aria-hidden="true"></p>
       <div class="appbar-tools">
         <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
-        <button type="button" class="tool-btn" id="font-toggle">
-          <span class="tool-btn-glyph" aria-hidden="true">Aa</span>
-          <span class="tool-btn-text"><span class="tool-btn-word">文字 </span><span class="font-toggle-value">標準</span></span>
+        <!-- スマホ幅：右上の「メニュー」で全項目のメニューを開く（2026-12-17 下のタブから移した。文字の大きさは「設定」で変える） -->
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidenav">
+          <span class="menu-toggle-label">メニュー</span>
         </button>
       </div>
     </div>
@@ -57,18 +56,14 @@
       <ul class="nav-list" id="nav-list"></ul>
     </nav>
     <main id="main" class="main" tabindex="-1">
-      <noscript><p>のこす手帖を使うには、JavaScript を有効にしてください。</p></noscript>
+      <noscript><p>next 手帖を使うには、JavaScript を有効にしてください。</p></noscript>
     </main>
   </div>
 
 
-  <!-- スマホ幅：画面下のタブバー。最後の「メニュー」で全項目のメニューを開く -->
+  <!-- スマホ幅：画面下のタブバー（よく使う3つ）。ほかの画面は右上の「メニュー」から -->
   <nav class="tabbar" id="tabbar" aria-label="よく使う画面">
     <div class="tab-links" id="tab-links"></div>
-    <button type="button" class="tab menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidenav">
-      <span class="tab-icon menu-icon-slot" aria-hidden="true"></span>
-      <span class="tab-label menu-toggle-label">メニュー</span>
-    </button>
   </nav>
 
   <div id="live-region" class="visually-hidden" aria-live="polite"></div>

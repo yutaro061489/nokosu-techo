@@ -51,7 +51,8 @@ export function renderExport(main, ctx) {
           `ファイル名：${file.name}`,
           result.exportedAt ? `書き出した日時：${new Date(result.exportedAt).toLocaleString('ja-JP')}` : '書き出した日時：不明',
           `手帖の記入：${p.answered}／${p.total}問`,
-          `家族・大切な人：${getPeople(result.state).length}人、手紙：${result.state.letters.length}通、デジタル遺品：${result.state.digital.items.length}件`,
+          `目標：${result.state.goals.length}件、家族・大切な人：${getPeople(result.state).length}人、手紙：${result.state.letters.length}通、デジタル：${result.state.digital.items.length}件`,
+          result.state.vault.box ? '安心ボックス：あり（開けるには合言葉が要ります）' : '安心ボックス：なし',
         ],
         okLabel: '置き換える',
         danger: true,
@@ -75,6 +76,7 @@ export function renderExport(main, ctx) {
   const saveMsg = h('p', { class: 'ok-line save-msg', role: 'status' });
 
   append(main, 
+    h('p', { class: 'crumb' }, h('a', { href: '#/sonae', text: '備えへ戻る', dataset: { back: '備え' } })),
     pageHero({ img: 'print' }, '印刷・控え', null),
     SHARE_MODE ? notice('info', 'この共有版では、印刷とファイルの書き出しはできません。') : null,
 
@@ -137,7 +139,7 @@ export function renderExport(main, ctx) {
         onclick: async () => {
           const first = await confirmDialog({
             title: 'すべて消去しますか（1回目の確認）',
-            message: `手帖の記入、家族・大切な人、手紙、デジタル遺品、設定がすべて消えます。最後の保存：${store.state.updatedAt ? formatDateJa(todayKey(new Date(store.state.updatedAt))) : 'なし'}`,
+            message: `目標、手帖の記入、家族・大切な人、安心ボックス、手紙、デジタル、設定がすべて消えます。最後の保存：${store.state.updatedAt ? formatDateJa(todayKey(new Date(store.state.updatedAt))) : 'なし'}`,
             okLabel: '次へ進む', danger: true,
           });
           if (!first) return;

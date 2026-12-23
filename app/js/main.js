@@ -1,12 +1,15 @@
-// のこす手帖：起動とハッシュルーティング
+// next 手帖：起動とハッシュルーティング
 
 import { createStore } from './store.js';
-import { h, append, clear, icon, announce, confirmDialog, SHARE_MODE, DEMO_MODE } from './dom.js';
+import { h, append, clear, icon, announce, confirmDialog, SHARE_MODE, DEMO_MODE, DEMO_STORE, DEMO_LABEL } from './dom.js';
 import { createEmptyState, STORAGE_KEY } from './logic.js';
 import { demoState, isDemoSample } from './demo.js';
 import { pageHead } from './components.js';
-import { FONT_SIZES } from './views/settings.js';
-import { renderHome } from './views/home.js';
+import { renderGoals, renderGoal, renderGoalNew } from './views/goals.js';
+import { renderSonae } from './views/sonae.js';
+import { renderVault, closeVault, renderBoxReceived, closeReceived } from './views/vault.js';
+import { renderPhone } from './views/phone.js';
+import { renderWill } from './views/will.js';
 import { renderNoteIndex, renderNoteList, renderNoteStep } from './views/note.js';
 import { renderDigital } from './views/digital.js';
 import { renderDisclosure } from './views/disclosure.js';
@@ -19,32 +22,36 @@ import { renderRead } from './views/read.js';
 import { setupPwa } from './pwa.js';
 import { lockAvailable, showLock } from './lock.js';
 
+// メニューはアイコンを使わず文字だけ（案B、2026-12-14 ユーザーの判断）。
+// よく使う3つ（main）を上に大きめの文字で置き、線で区切ってから残りを並べる。
 const NAV = [
-  { route: 'home', label: 'ホーム', icon: 'home' },
-  { route: 'note', label: '手帖', icon: 'book' },
-  { route: 'digital', label: 'デジタル遺品', icon: 'phone' },
-  { route: 'disclosure', label: '見せ方', icon: 'eye' },
-  { route: 'letters', label: '手紙', icon: 'letter' },
-  { route: 'navi', label: 'もしものとき', icon: 'list' },
-  { route: 'export', label: '印刷・控え', icon: 'print' },
-  { route: 'settings', label: '設定', icon: 'gear' },
-  { route: 'guide', label: '使い方', icon: 'help' },
+  { route: 'home', label: 'これから', main: true },
+  { route: 'sonae', label: '備え', main: true },
+  { route: 'navi', label: 'ご家族の方へ', main: true },
+  // 2026-12-19：スマホにロックがかかっても家族に届くようにする準備（このアプリの前提の目的）
+  { route: 'phone', label: 'スマホの鍵' },
+  { route: 'note', label: '手帖' },
+  { route: 'vault', label: '安心ボックス' },
+  { route: 'digital', label: 'デジタル' },
+  { route: 'disclosure', label: '見せ方' },
+  { route: 'letters', label: '手紙' },
+  { route: 'export', label: '印刷・控え' },
+  { route: 'settings', label: '設定' },
+  { route: 'guide', label: '使い方' },
 ];
 
-// スマホ幅の下部タブバー（残りは「メニュー」から開く）
+// スマホ幅の下部タブバー（残りは「メニュー」から開く）。こちらも文字だけ
 const TABS = [
-  { route: 'home', label: 'ホーム', icon: 'home' },
-  { route: 'note', label: '手帖', icon: 'book' },
-  { route: 'disclosure', label: '見せ方', icon: 'eye', aria: '見せ方（誰に・いつ見せるか）' },
-  { route: 'navi', label: 'もしも', icon: 'list', aria: 'もしものとき' },
+  { route: 'home', label: 'これから', aria: 'これからの目標' },
+  { route: 'sonae', label: '備え' },
+  { route: 'navi', label: 'ご家族へ', aria: 'ご家族の方へ（もしものとき）' },
 ];
 
-const store = createStore(DEMO_MODE ? `${STORAGE_KEY}-demo` : STORAGE_KEY);
+const store = createStore(DEMO_MODE ? `${STORAGE_KEY}-${DEMO_STORE}` : STORAGE_KEY);
 const main = document.getElementById('main');
 const navList = document.getElementById('nav-list');
 const tabLinks = document.getElementById('tab-links');
 const menuBtn = document.getElementById('menu-toggle');
-const fontBtn = document.getElementById('font-toggle');
 const saveStatus = document.getElementById('save-status');
 const banner = document.getElementById('storage-banner');
 const appbar = document.getElementById('appbar');
@@ -80,30 +87,13 @@ function updateAppbar(title) {
   }
 }
 
-// ── 文字の大きさ ──
+// ── 文字の大きさ（変えるのは「設定」の画面。右上のボタンは 2026-12-17 にやめた）──
 function applySettings() {
-  const size = store.state.settings.fontSize;
-  document.documentElement.dataset.font = size;
-  const label = FONT_SIZES.find((f) => f.value === size)?.label || '標準';
-  fontBtn.querySelector('.font-toggle-value').textContent = label;
-  fontBtn.setAttribute('aria-label', `文字の大きさ：いまは${label}。押すと切り替わります`);
+  document.documentElement.dataset.font = store.state.settings.fontSize;
 }
 
-fontBtn.addEventListener('click', () => {
-  const i = FONT_SIZES.findIndex((f) => f.value === store.state.settings.fontSize);
-  const next = FONT_SIZES[(i + 1) % FONT_SIZES.length];
-  store.update((s) => { s.settings.fontSize = next.value; }, { immediate: true, meta: true });
-  applySettings();
-  announce(`文字の大きさを「${next.label}」にしました`);
-  // 設定画面を開いているときはラジオボタンの表示もそろえる
-  const radio = document.getElementById(`font-${next.value}`);
-  if (radio) radio.checked = true;
-});
-
-// ── 自動保存の表示 ──
+// ── 自動保存の表示（「保存中」「保存済み」は出さない。2026-12-17「保存済みもいらない」。困るときだけ知らせる）──
 const STATUS_TEXT = {
-  saving: '保存中',
-  saved: '保存済み',
   error: '保存できませんでした',
   memory: 'この端末には保存されません',
 };
@@ -134,23 +124,22 @@ if (!store.persistent) {
 
 // ── メニュー ──
 function buildNav() {
-  navList.replaceChildren(...NAV.map((n) => h('li', null,
-    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route } }, icon(n.icon), h('span', { text: n.label })))));
+  navList.replaceChildren(...NAV.map((n) => h('li', { class: n.main ? 'nav-item nav-item-main' : 'nav-item' },
+    h('a', { class: 'nav-link', href: `#/${n.route}`, dataset: { route: n.route }, text: n.label }))));
   tabLinks.replaceChildren(...TABS.map((t) => h('a', {
     class: 'tab', href: `#/${t.route}`, dataset: { route: t.route }, 'aria-label': t.aria || null,
-  }, h('span', { class: 'tab-icon' }, icon(t.icon)), h('span', { class: 'tab-label', text: t.label }))));
-  menuBtn.querySelector('.menu-icon-slot').replaceChildren(icon('menu'));
+  }, h('span', { class: 'tab-label', text: t.label }))));
 }
 
 // メニューを開いている間は、後ろの画面を操作・読み上げの対象から外す
-const BEHIND_MENU = ['main', 'appbar', 'tab-links', 'stage-bar', 'storage-banner'].map((id) => document.getElementById(id))
-  .concat([...document.querySelectorAll('.footer, .skip-link')]).filter(Boolean);
+// （「メニュー」のボタンは上のバーにあるので、バーの中はボタン以外を外す）
+const BEHIND_MENU = ['main', 'tab-links', 'stage-bar', 'storage-banner'].map((id) => document.getElementById(id))
+  .concat([...document.querySelectorAll('.appbar-left, #appbar-title, #save-status, .footer, .skip-link')]).filter(Boolean);
 function setMenu(open) {
   document.body.classList.toggle('menu-open', open);
   for (const el of BEHIND_MENU) el.inert = open;
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.querySelector('.menu-toggle-label').textContent = open ? '閉じる' : 'メニュー';
-  menuBtn.querySelector('.menu-icon-slot').replaceChildren(icon(open ? 'close' : 'menu'));
   if (open) navList.querySelector('a')?.focus();
 }
 menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
@@ -169,12 +158,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 function updateNav(route) {
-  for (const a of [...navList.querySelectorAll('.nav-link'), ...tabLinks.querySelectorAll('.tab')]) {
+  for (const a of navList.querySelectorAll('.nav-link')) {
     if (a.dataset.route === route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  // タブバーにない画面（デジタル遺品など）では「メニュー」を現在地として示す
-  menuBtn.classList.toggle('is-current', !TABS.some((t) => t.route === route));
+  // タブは、奥の画面（手帖・デジタルなど）でも親のタブ（備え）を現在地として示す
+  const tab = tabOf(route);
+  for (const a of tabLinks.querySelectorAll('.tab')) {
+    if (a.dataset.route === tab) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  menuBtn.classList.toggle('is-current', !TABS.some((t) => t.route === tab));
 }
 
 // ── ルーティング ──
@@ -207,13 +201,17 @@ const ctx = {
   notFound,
   applySettings,
   rerender: (focusSelector) => render({ focusSelector }),
+  // 次に画面を描き終えたあとで fn を呼ぶ（移った先の画面に「取り消す」を出すときなど。
+  // 画面遷移の動きがあると描くのが少し遅れるので、決まった時間を待つのではなく、描き終わりを待つ）
+  afterNextRender: (fn) => { afterRender.push(fn); },
 };
+const afterRender = [];
 
 // ── 画面遷移の動き（View Transitions）──
 // 同じタブの中で深くなれば forward、浅くなれば back、別のタブなら tab。同じ画面の描き直しでは動かさない
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // タブバーにない画面は、どの画面の「奥」にあるか（ホームの一覧やメニューから開く）
-const PARENT = { digital: 'home', letters: 'home', export: 'home', settings: 'home', guide: 'home', read: 'navi' };
+const PARENT = { goal: 'home', note: 'sonae', vault: 'sonae', phone: 'sonae', box: 'navi', will: 'sonae', digital: 'sonae', disclosure: 'sonae', letters: 'sonae', export: 'sonae', settings: 'sonae', guide: 'sonae', read: 'navi' };
 const tabOf = (seg) => PARENT[seg] || seg;
 function navKind(prevKey, nextKey) {
   if (!prevKey) return null;
@@ -271,6 +269,9 @@ function renderPage({ focusSelector } = {}) {
   const isNewPage = routeKey !== lastRouteKey;
   const scrollY = window.scrollY;
   store.flush();
+  // 安心ボックスは、その画面を離れたら閉じる（中身を画面の外に残さない）
+  if (route !== 'vault') closeVault();
+  if (route !== 'box') closeReceived();
 
   clear(main);
   main.className = 'main';
@@ -278,7 +279,16 @@ function renderPage({ focusSelector } = {}) {
 
   try {
     switch (route) {
-      case 'home': renderHome(main, ctx); break;
+      case 'home': renderGoals(main, ctx); break;
+      case 'goal':
+        if (parts[1] === 'new') renderGoalNew(main, ctx, parts[2]);
+        else renderGoal(main, ctx, parts[1]);
+        break;
+      case 'sonae': renderSonae(main, ctx); break;
+      case 'vault': renderVault(main, ctx); break;
+      case 'phone': renderPhone(main, ctx); break;
+      case 'box': renderBoxReceived(main, ctx); break;
+      case 'will': renderWill(main, ctx); break;
       case 'note':
         if (!parts[1]) renderNoteIndex(main, ctx);
         else if (!parts[2]) renderNoteList(main, ctx, parts[1]);
@@ -306,13 +316,13 @@ function renderPage({ focusSelector } = {}) {
     );
   }
 
-  updateNav(route === 'read' ? 'navi' : route); // 「手帖を読む」は「もしも」の中の画面
+  updateNav(route === 'read' || route === 'box' ? 'navi' : route); // 「手帖を読む」は「もしも」の中の画面
   if (document.body.classList.contains('menu-open')) setMenu(false);
   // 1問ずつモードでは「戻る・あとで・次へ」を画面下に固定するので、タブバーをしまう
   document.body.classList.toggle('is-step', main.classList.contains('has-stepbar'));
 
   const title = main.querySelector('h1');
-  document.title = title && route !== 'home' ? `${title.textContent} | のこす手帖` : 'のこす手帖';
+  document.title = title && route !== 'home' ? `${title.textContent} | next 手帖` : 'next 手帖';
   updateAppbar(title);
 
   if (isNewPage) {
@@ -330,6 +340,7 @@ function renderPage({ focusSelector } = {}) {
     }
   }
   lastRouteKey = routeKey;
+  for (const fn of afterRender.splice(0)) fn();
 }
 
 window.addEventListener('hashchange', () => render());
@@ -371,13 +382,13 @@ function buildStageBar() {
   bar.hidden = false;
   bar.replaceChildren(
     h('p', { class: 'stage-bar-text' },
-      h('span', { class: 'stage-bar-label', text: 'ステージング環境' }),
+      h('span', { class: 'stage-bar-label', text: DEMO_LABEL }),
       h('span', { text: '架空の人の記入例です。' })),
     h('div', { class: 'stage-bar-actions' },
       h('button', {
         type: 'button', class: 'btn btn-small btn-quiet', text: '空にする',
         onclick: async () => {
-          const ok = await confirmDialog({ title: '空の手帖にしますか', message: '記入例を消して、最初から書けるようにします。「サンプルに戻す」でいつでも戻せます。', okLabel: '空にする' });
+          const ok = await confirmDialog({ title: '空の手帖にしますか', message: '記入例を消して、最初から書けるようにします。「見本に戻す」でいつでも戻せます。', okLabel: '空にする' });
           if (!ok) return;
           store.replace(createEmptyState());
           applySettings();
@@ -388,7 +399,7 @@ function buildStageBar() {
       h('button', {
         type: 'button', class: 'btn btn-small btn-quiet', text: '見本に戻す',
         onclick: async () => {
-          const ok = await confirmDialog({ title: '記入例に戻しますか', message: 'いま入っている内容は消え、最初の記入例に置き換わります。', okLabel: 'サンプルに戻す' });
+          const ok = await confirmDialog({ title: '記入例に戻しますか', message: 'いま入っている内容は消え、最初の記入例に置き換わります。', okLabel: '見本に戻す' });
           if (!ok) return;
           store.replace(demoState());
           applySettings();

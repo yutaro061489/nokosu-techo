@@ -24,7 +24,8 @@ export function renderLetters(main, ctx) {
     return name ? `${name}さんへ` : '宛先の人が削除されています';
   };
   append(main, 
-    pageHero({ img: 'letters', photo: 'photo-letters', photoAlt: '木のテーブルで封筒に宛名を書く手' }, '手紙', null),
+    h('p', { class: 'crumb' }, h('a', { href: '#/sonae', text: '備えへ戻る', dataset: { back: '備え' } })),
+    pageHero({ img: 'letters' }, '手紙', null),
     h('button', {
       type: 'button', class: 'btn btn-primary',
       onclick: () => {

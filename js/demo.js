@@ -21,6 +21,11 @@ export function demoState() {
       'family.first': 'p1',
       'family.notify': 'close',
       'family.addressbook': ['nengajo', 'phone'],
+      'family.communities': [
+        { id: 'c1', name: '書道教室の仲間', keyPeople: '佐藤 文子さん', contact: '0263-00-0001', funeral: 'invite', future: 'keep' },
+        { id: 'c2', name: '山歩きの会', keyPeople: '小林さん、中村さん', contact: 'LINE のグループ「山歩き」', funeral: 'notify', future: 'keep' },
+        { id: 'c3', name: '高校の同級生', keyPeople: '井上さん', contact: '年賀状の束', funeral: 'notify', future: 'rethink' },
+      ],
       'money.banks': [
         { id: 'b1', bank: 'ひまわり銀行', branch: '駅前支店', kind: 'both', memo: '年金の振込先' },
         { id: 'b2', bank: 'ゆうちょ銀行', branch: '', kind: 'ordinary' },
@@ -35,12 +40,15 @@ export function demoState() {
       'medical.proxy': 'p1',
       'medical.carePlace': 'home',
       'funeral.style': 'family',
+      'funeral.face': 'family',
+      'funeral.music': '「ふるさと」（唱歌）',
       'funeral.religion': 'buddhism',
       'funeral.mutual': 'yes',
       'funeral.photo': '2019年 上高地の旅行の写真',
       'funeral.grave': 'family',
       'will.exists': 'planning',
       'words.thanks': '美紀、健一へ。いつも気にかけてくれてありがとう。二人がいてくれて、本当にしあわせでした。',
+      'words.friends': '書道教室と山歩きの会のみなさん。一緒に過ごした時間が、わたしの宝物です。',
     },
     skipped: {},
     disclosure: {
@@ -62,6 +70,30 @@ export function demoState() {
       { id: 'l2', to: 'p2', timing: 'after', date: '', event: '', title: '健一へ', body: '庭の梅の木の世話を、ときどきお願いします。', createdAt: '' },
     ],
     navi: { deathDate: '', checked: {} },
+    goals: [
+      { id: 'g1', kind: 'place', title: '北海道で流氷を見る', createdAt: '', cover: { type: 'preset', id: 'place-1' }, steps: [
+        { id: 'g1s1', text: '行く時期を決める', done: true },
+        { id: 'g1s2', text: '美紀に声をかける', done: true },
+        { id: 'g1s3', text: '宿を探す', done: false },
+      ] },
+      { id: 'g2', kind: 'person', title: '中学の恩師に会いに行く', createdAt: '', cover: { type: 'preset', id: 'person-2' }, steps: [
+        { id: 'g2s1', text: '同窓会の名簿で連絡先を探す', done: true },
+        { id: 'g2s2', text: '手紙を書く', done: false },
+        { id: 'g2s3', text: '会う日を決める', done: false },
+      ] },
+      { id: 'g3', kind: 'try', title: '書道の展覧会に出す', createdAt: '', cover: { type: 'preset', id: 'try-1' }, steps: [
+        { id: 'g3s1', text: '先生に相談する', done: true },
+        { id: 'g3s2', text: '書く言葉を決める', done: false },
+        { id: 'g3s3', text: '毎週1枚書く', done: false },
+        { id: 'g3s4', text: '申し込みをする', done: false },
+      ] },
+      { id: 'g4', kind: 'keep', title: '毎朝の散歩', createdAt: '', cover: { type: 'preset', id: 'keep-1' }, steps: [
+        { id: 'g4s1', text: '歩く道を決める', done: true },
+        { id: 'g4s2', text: '1週間続ける', done: true },
+        { id: 'g4s3', text: '1か月続ける', done: false },
+      ] },
+    ],
+    vault: { box: null, holders: [] },
     updatedAt: '',
   };
 }

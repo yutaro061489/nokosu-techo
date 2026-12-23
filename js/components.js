@@ -16,6 +16,16 @@ export function pageHead(title, lead, ...extra) {
     extra);
 }
 
+/** 写真を敷いた大きな見出し（2026-12-19「スマホの鍵」を「写真いりのC」に）。写真は飾りなので読み上げない */
+export function photoHead(title, photo, ...extra) {
+  const head = pageHead(title, null, ...extra);
+  head.classList.add('top-stage');
+  return h('div', { class: 'photo-head' },
+    h('img', { class: 'photo-head-img', src: photo, alt: '', decoding: 'async' }),
+    h('span', { class: 'photo-head-shade', 'aria-hidden': 'true' }),
+    head);
+}
+
 /** 機能の画面の見出し（iOS 風では pageHead と同じ大きなタイトル。opts は互換のため受け取るだけ） */
 export function pageHero(_opts, title, lead, ...extra) {
   return pageHead(title, lead, ...extra);
@@ -330,11 +340,11 @@ function repeatEditor(q, ctx, title, hint, describedBy, refreshStatus, rebuild) 
 
 export function renderSheet(content, { ownerName = '', kind = 'handover', writtenAt = '' } = {}) {
   const today = todayKey();
-  const forWhom = content.person ? `${content.person.name}さんへ` : kind === 'read' ? '' : '自分用の控え';
+  const forWhom = content.person ? `${content.person.name}さんへ` : kind === 'read' ? '' : kind === 'sendoff' ? 'ご家族へ' : '自分用の控え';
   const sheet = h('article', { class: 'sheet', 'aria-label': forWhom ? `${forWhom}のシート` : '手帖の内容' },
     h('header', { class: 'sheet-head' },
-      h('p', { class: 'sheet-brand', text: 'のこす手帖' }),
-      h('h2', { class: 'sheet-title', text: { full: '手帖の控え（すべての内容）', read: '手帖に書かれていること' }[kind] || '受け渡しシート' }),
+      h('p', { class: 'sheet-brand', text: 'next 手帖' }),
+      h('h2', { class: 'sheet-title', text: { full: '手帖の控え（すべての内容）', read: '手帖に書かれていること', sendoff: '連絡してほしい人のシート' }[kind] || '受け渡しシート' }),
       h('dl', { class: 'sheet-meta' },
         forWhom ? h('div', null, h('dt', { text: '宛先' }), h('dd', { text: forWhom })) : null,
         content.person ? h('div', null, h('dt', { text: '見てよい時期' }), h('dd', { text: content.stageLabel })) : null,
@@ -362,7 +372,7 @@ export function renderSheet(content, { ownerName = '', kind = 'handover', writte
 
   if (hasDigital) {
     const d = d0;
-    const sec = h('section', { class: 'sheet-section', dataset: { sec: 'デジタル遺品' } }, h('h3', { class: 'sheet-h', text: 'デジタル遺品' }),
+    const sec = h('section', { class: 'sheet-section', dataset: { sec: 'デジタル' } }, h('h3', { class: 'sheet-h', text: 'デジタル' }),
       h('p', { class: 'sheet-small', text: 'パスワードはこの手帖には書かれていません。「保管場所のヒント」を手がかりにしてください。' }));
     if (d.spareKey) {
       append(sec, h('div', { class: 'sheet-item' }, h('h4', { class: 'sheet-h4', text: 'スマホのスペアキー' }),
@@ -407,5 +417,5 @@ export function emergencyCard(state) {
     rows.length
       ? h('dl', { class: 'spare-card-dl' }, rows.map((r) => h('div', null, h('dt', { text: r.label }), h('dd', { text: r.value }))))
       : h('p', { class: 'spare-card-foot', text: '手帖の「わたしのこと」「家族・大切な人」「医療・介護」を書くと、ここに入ります。' }),
-    h('p', { class: 'spare-card-foot', text: 'のこす手帖' }));
+    h('p', { class: 'spare-card-foot', text: 'next 手帖' }));
 }

@@ -1,7 +1,8 @@
-// のこす手帖：純粋関数（DOM・localStorage に触れない）
+// next 手帖：純粋関数（DOM・localStorage に触れない）
 // 進捗計算、今日の1問、開示設定とプレビュー、手続きナビの期限計算、バックアップの検証。
 // Node のテスト（tests/logic.test.js）からも読み込む。
 
+import { cleanCover } from './covers.js';
 import {
   QUESTIONS, CATEGORIES, DISCLOSURE_CATEGORIES, RELATIONS, PEOPLE_QUESTION_ID,
 } from './questions.js';
@@ -22,13 +23,20 @@ export function createEmptyState() {
     version: DATA_VERSION,
     // lastBackupAt：最後にバックアップを書き出した日時。lockHash / lockSalt：暗証番号のロック（番号そのものは持たない）
     // lockHint：番号の置き場所のヒント（家族向け。ロック画面に出す）
-    settings: { fontSize: 'standard', name: '', lastBackupAt: '', lockHash: '', lockSalt: '', lockHint: '' },
+    // lastSheetAt：受け渡しシートを最後に印刷・ファイルにした日時（「スマホの鍵」の4つめの準備）
+    settings: { fontSize: 'standard', name: '', lastBackupAt: '', lockHash: '', lockSalt: '', lockHint: '', lastSheetAt: '' },
     answers: {},
     skipped: {},
     disclosure: {},
-    digital: { items: [], noKeep: [], spareKey: { device: '', unlockHint: '', contact: '' } },
+    // spareKey.printedAt：財布に入れるカードを最後に印刷した日時
+    digital: { items: [], noKeep: [], spareKey: { device: '', unlockHint: '', contact: '', printedAt: '' } },
     letters: [],
     navi: { deathDate: '', checked: {} },
+    // これからの目標：行きたい場所・会いたい人・やってみたいこと・続けたいこと。steps は「進めたい一歩」
+    goals: [],
+    // 安心ボックス：パスワードなどを合言葉で暗号化したもの（中身・合言葉は平文で持たない）。holders は合言葉を伝えてある人の id
+    // handedTo / handedAt：鍵をかけたままファイルにして預けた相手と日時。changedAt：中身を最後に変えた日時
+    vault: { box: null, holders: [], handedTo: '', handedAt: '', changedAt: '' },
     updatedAt: '',
     writtenAt: '', // 本人が書いた内容を最後に変えた日時（家族の手続きのチェックや文字の大きさでは変わらない）
   };
@@ -36,6 +44,7 @@ export function createEmptyState() {
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+const isoOrEmpty = (v) => (str(v) && !Number.isNaN(Date.parse(str(v))) ? str(v) : '');
 const FONT_SIZES = ['standard', 'large', 'xlarge'];
 export const STAGE_IDS = ['now', 'incapacity', 'after', 'never'];
 
@@ -63,6 +72,7 @@ export function normalizeState(raw) {
     s.settings.lockSalt = s.settings.lockHash ? hex(raw.settings.lockSalt, 32) : '';
     if (!s.settings.lockSalt) s.settings.lockHash = '';
     s.settings.lockHint = s.settings.lockHash ? Array.from(str(raw.settings.lockHint)).slice(0, 80).join('') : '';
+    s.settings.lastSheetAt = isoOrEmpty(raw.settings.lastSheetAt);
   }
   if (isObj(raw.answers)) {
     for (const q of QUESTIONS) {
@@ -90,6 +100,7 @@ export function normalizeState(raw) {
     s.digital.noKeep = cleanRows(raw.digital.noKeep);
     if (isObj(raw.digital.spareKey)) {
       for (const k of Object.keys(s.digital.spareKey)) s.digital.spareKey[k] = str(raw.digital.spareKey[k]);
+      s.digital.spareKey.printedAt = isoOrEmpty(s.digital.spareKey.printedAt);
     }
   }
   s.letters = cleanRows(raw.letters);
@@ -97,9 +108,66 @@ export function normalizeState(raw) {
     s.navi.deathDate = isDateKey(raw.navi.deathDate) ? raw.navi.deathDate : '';
     if (isObj(raw.navi.checked)) for (const [k, v] of Object.entries(raw.navi.checked)) if (v) s.navi.checked[k] = true;
   }
+  s.goals = cleanGoals(raw.goals);
+  if (isObj(raw.vault)) {
+    const b = raw.vault.box;
+    const b64 = (v, max) => typeof v === 'string' && v.length <= max && /^[A-Za-z0-9+/]+={0,2}$/.test(v);
+    if (isObj(b) && b64(b.salt, 64) && b64(b.iv, 64) && b64(b.ct, 2000000)) s.vault.box = { v: 1, salt: b.salt, iv: b.iv, ct: b.ct };
+    if (Array.isArray(raw.vault.holders)) s.vault.holders = raw.vault.holders.filter((x) => typeof x === 'string' && x).slice(0, 50);
+    s.vault.handedTo = clip(raw.vault.handedTo, 60);
+    s.vault.handedAt = s.vault.box ? isoOrEmpty(raw.vault.handedAt) : '';
+    s.vault.changedAt = s.vault.box ? isoOrEmpty(raw.vault.changedAt) : '';
+  }
   s.updatedAt = str(raw.updatedAt);
   s.writtenAt = Number.isNaN(Date.parse(str(raw.writtenAt))) ? '' : str(raw.writtenAt);
   return s;
+}
+
+// ───────── これからの目標 ─────────
+export const GOAL_KINDS = [
+  { id: 'place', name: '行きたい場所', example: '例：北海道で流氷を見る', steps: ['行く時期を決める', '一緒に行く人に声をかける', '宿を探す'],
+    ideas: ['南米のチリを旅する', 'オーロラを見る', '生まれた町をもう一度歩く', '四国のお遍路を回る', '世界遺産を1つ見に行く'] },
+  { id: 'person', name: '会いたい人', example: '例：中学の恩師に会いに行く', steps: ['連絡先を探す', '手紙か電話で連絡する', '会う日を決める'],
+    ideas: ['中学の恩師に会う', '昔の仲間と同窓会をする', '遠くに住む親戚をたずねる', 'お世話になった人にお礼を言う', '家族みんなで写真を撮る'] },
+  { id: 'try', name: 'やってみたいこと', example: '例：ピアノで1曲ひけるようになる', steps: ['始める日を決める', '道具をそろえる', '最初の1回をやる'],
+    ideas: ['ピアノで1曲ひけるようになる', '自分史を書く', '富士山に登る', '英語で旅の会話をする', '絵を習う'] },
+  { id: 'keep', name: '続けたいこと', example: '例：毎朝の散歩', steps: ['続ける曜日を決める', '1週間続ける', '1か月続ける'],
+    ideas: ['毎朝の散歩', 'スキーを続ける', '月に1回、仲間と山に登る', '家庭菜園', '日記を書く'] },
+];
+export const GOAL_TITLE_MAX = 60;
+const clip = (v, n) => Array.from(str(v).trim()).slice(0, n).join('');
+
+function cleanGoals(raw) {
+  if (!Array.isArray(raw)) return [];
+  const kinds = GOAL_KINDS.map((k) => k.id);
+  return raw.filter((g) => isObj(g) && kinds.includes(g.kind) && clip(g.title, GOAL_TITLE_MAX)).slice(0, 200).map((g) => ({
+    id: clip(g.id, 40) || uid(),
+    kind: g.kind,
+    title: clip(g.title, GOAL_TITLE_MAX),
+    createdAt: isDateKey(g.createdAt) ? g.createdAt : '',
+    steps: (Array.isArray(g.steps) ? g.steps : []).filter((st) => isObj(st) && clip(st.text, GOAL_TITLE_MAX)).slice(0, 100)
+      .map((st) => ({ id: clip(st.id, 40) || uid(), text: clip(st.text, GOAL_TITLE_MAX), done: st.done === true })),
+    // 表紙の写真（決めていなければ持たない＝種類の写真から自動で）
+    ...(cleanCover(g.cover) ? { cover: cleanCover(g.cover) } : {}),
+  }));
+}
+
+/** 目標の進み具合（できた一歩の数／一歩の数）。goals を渡せば全体の合計 */
+export function goalProgress(goalOrGoals) {
+  const list = Array.isArray(goalOrGoals) ? goalOrGoals : [goalOrGoals];
+  let done = 0;
+  let total = 0;
+  for (const g of list) for (const st of g.steps) { total += 1; if (st.done) done += 1; }
+  return { done, total, ratio: total ? done / total : 0, percent: total ? Math.round((done / total) * 100) : 0 };
+}
+
+/** 新しい目標（最初に入る一歩は、あとで直せる見本） */
+export function newGoal(kind, title, today = todayKey()) {
+  const k = GOAL_KINDS.find((x) => x.id === kind) || GOAL_KINDS[0];
+  return {
+    id: uid(), kind: k.id, title: clip(title, GOAL_TITLE_MAX), createdAt: today,
+    steps: k.steps.map((text) => ({ id: uid(), text, done: false })),
+  };
 }
 
 /** バックアップファイルの中身を検証する */
@@ -108,11 +176,11 @@ export function parseBackup(text) {
   try {
     obj = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'ファイルを読み取れませんでした。のこす手帖で書き出した .json ファイルを選んでください。' };
+    return { ok: false, error: 'ファイルを読み取れませんでした。next 手帖で書き出した .json ファイルを選んでください。' };
   }
   const data = isObj(obj) && obj.app === APP_ID && isObj(obj.data) ? obj.data : obj;
   if (!isObj(data) || !isObj(data.answers) || !isObj(data.settings)) {
-    return { ok: false, error: 'のこす手帖のバックアップファイルではないようです。' };
+    return { ok: false, error: 'next 手帖のバックアップファイルではないようです。' };
   }
   const state = normalizeState(data);
   return { ok: true, state, exportedAt: isObj(obj) ? str(obj.exportedAt) : '' };
@@ -412,6 +480,35 @@ export function buildViewerContent(state, personId, viewStage) {
   return { person, stage: viewStage, stageLabel: stageLabel(viewStage), categories, digital, letters, hidden };
 }
 
+// 連絡してほしい人のシート（2026-12-23 監査）
+// ゴール「携わっていた人が見送ってくれる」ためには、仲間の集まり・中心の人・連絡先が、
+// スマホが開かなくても家族の手元にあることが要る。手帖の中から、その分だけを1枚にまとめる。
+const SENDOFF_GROUPS = [
+  { id: 'contact', name: '知らせてほしい人', ids: ['family.communities', 'family.notify', 'family.people', 'family.first', 'family.addressbook'] },
+  { id: 'wish', name: '見送りの希望', cat: 'funeral' },
+  { id: 'words', name: '伝えたいことば', ids: ['words.friends', 'words.thanks'] },
+];
+export function buildSendoffContent(state) {
+  const categories = SENDOFF_GROUPS.map((g) => {
+    const qs = g.cat ? QUESTIONS.filter((q) => q.cat === g.cat) : g.ids.map((id) => QUESTIONS.find((q) => q.id === id)).filter(Boolean);
+    return { id: g.id, name: g.name, entries: qs.map((q) => ({ id: q.id, title: q.title, lines: formatAnswer(q, state.answers[q.id], state) })).filter((e) => e.lines.length > 0) };
+  });
+  return { person: null, stage: 'all', stageLabel: '', categories, digital: null, letters: [], hidden: [] };
+}
+/** 連絡してほしい相手がいくつ書かれているか（仲間の集まり・家族や大切な人） */
+export function sendoffCount(state) {
+  const named = (id) => (Array.isArray(state.answers[id]) ? state.answers[id] : []).filter((r) => str(r?.name).trim()).length;
+  return { communities: named('family.communities'), people: named('family.people') };
+}
+
+/** 「これからも大切にしたい」仲間の集まりのうち、まだ目標になっていないもの（12/23：備えと目標をつなぐ） */
+export function keepCommunities(state) {
+  const rows = Array.isArray(state.answers['family.communities']) ? state.answers['family.communities'] : [];
+  const titles = state.goals.map((g) => g.title);
+  return [...new Set(rows.filter((r) => r?.future === 'keep').map((r) => str(r.name).trim()).filter(Boolean))]
+    .filter((name) => !titles.some((t) => t.includes(name)));
+}
+
 /** 自分用の控え：すべての内容 */
 export function buildFullContent(state) {
   return {
@@ -540,6 +637,7 @@ export function warekiYear(key) {
 // ────────────────────────────────
 
 export const NAVI_GROUPS = [
+  { id: 'first', label: '仲間に知らせる' }, // 期限はない。本人が書いた「仲間の集まり」から作る
   { id: 'd7', label: '7日以内' },
   { id: 'd14', label: '14日以内' },
   { id: 'mine', label: '手帖に書かれた口座・保険など（早めに）' },
@@ -589,6 +687,17 @@ export function autoNaviTasks(state) {
   const a = state.answers;
   const rows = (id) => (Array.isArray(a[id]) ? a[id] : []);
   const out = [];
+  // 仲間の集まり：中心の人に知らせてもらう（「知らせなくてよい」を選んだ集まりは出さない）
+  for (const r of rows('family.communities')) {
+    if (!str(r.name).trim() || r.funeral === 'none') continue;
+    const who = str(r.keyPeople).trim();
+    const wish = { invite: '本人の希望：葬儀に来てほしい', notify: '本人の希望：知らせてほしい' }[r.funeral] || '';
+    out.push({
+      id: `auto:community:${r.id}`, group: 'first', title: `${r.name}${who ? `の${who}` : ''}に知らせる`, where: r.name,
+      detail: [wish, str(r.contact).trim() ? `連絡先：${r.contact}` : ''].filter(Boolean).join('。'),
+      source: '手帖：仲間の集まり',
+    });
+  }
   for (const r of rows('money.banks')) {
     if (!str(r.bank).trim()) continue;
     const kind = { ordinary: '普通預金', time: '定期預金', both: '普通と定期' }[r.kind];
@@ -624,7 +733,7 @@ export function autoNaviTasks(state) {
       title: `${it.name || 'デジタルサービス'}：${it.group === 'bank' ? '相続の手続きをする' : wishLabel(it.wish)}`,
       where: groupById(it.group).name,
       detail: [paymentLabel(it.payment) ? `支払い：${paymentLabel(it.payment)}` : '', it.hint ? `保管場所のヒント：${it.hint}` : ''].filter(Boolean).join('／') || '',
-      source: 'デジタル遺品',
+      source: 'デジタル',
     });
   }
   for (const n of state.digital.noKeep) {
@@ -681,3 +790,53 @@ export function emergencyInfo(state) {
   ];
   return rows.filter(([, v]) => v).map(([label, value]) => ({ label, value }));
 }
+
+// ───────── スマホの鍵（2026-12-19）─────────
+// このアプリの中身は、書いた端末の中にしかない。スマホにロックがかかると、家族はアプリの中を見られない。
+// だから、ロックを開ける番号と連絡先は、紙と、前もって渡したファイルで家族に届ける。その4つの準備。
+
+/** 預けたファイルより、安心ボックスの中身のほうが新しい（渡し直しが要る） */
+export function boxStale(state) {
+  const v = state.vault;
+  return !!v.box && !!v.handedAt && !!v.changedAt && Date.parse(v.changedAt) > Date.parse(v.handedAt);
+}
+
+export function phoneSteps(state) {
+  const k = state.digital.spareKey;
+  const v = state.vault;
+  return [
+    { id: 'envelope', done: !!k.unlockHint.trim() },
+    // 4つめ（sheet）：連絡してほしい人が1人も書かれていなければ、紙を作っても済みにしない（12/23 監査）
+    { id: 'card', done: !!k.printedAt },
+    { id: 'box', done: !!v.box && !!v.handedAt && !boxStale(state) },
+    { id: 'sheet', done: !!state.settings.lastSheetAt && Object.values(sendoffCount(state)).some((n) => n > 0) },
+  ];
+}
+
+// 預けるファイル：受け取った人が開くと、何のファイルかと開き方が読める HTML。
+// 鍵をかけた中身は <script type="application/json"> に入れる（動かすスクリプトではない）。
+export const BOX_FILE_KIND = 'nokosu-box';
+const B64 = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && /^[A-Za-z0-9+/]+={0,2}$/.test(v);
+
+/** 預かったファイル（信頼できない）から、鍵をかけた中身を取り出す */
+export function parseBoxFile(text) {
+  const bad = { ok: false, error: 'このファイルは、安心ボックスのファイルではありません。' };
+  if (typeof text !== 'string' || text.length > 4000000) return bad;
+  const m = text.match(/<script type="application\/json" id="nokosu-box">([\s\S]*?)<\/script>/);
+  if (!m) return bad;
+  let data;
+  try { data = JSON.parse(m[1]); } catch { return bad; }
+  if (!isObj(data) || data.kind !== BOX_FILE_KIND || data.v !== 1 || !isObj(data.box)) return bad;
+  const b = data.box;
+  if (!(B64(b.salt, 64) && B64(b.iv, 64) && B64(b.ct, 2000000))) return bad;
+  return { ok: true, owner: clip(data.owner, 40), at: isoOrEmpty(data.at), box: { v: 1, salt: b.salt, iv: b.iv, ct: b.ct } };
+}
+
+/** 開けた中身（信頼できない）を、表示できる形にそろえる */
+export function cleanBoxItems(items) {
+  if (!Array.isArray(items)) return [];
+  return items.filter(isObj).slice(0, 500).map((it) => ({
+    name: clip(it.name, 60), kind: clip(it.kind, 30), login: clip(it.login, 100), secret: Array.from(str(it.secret)).slice(0, 200).join(''), note: clip(it.note, 200),
+  })).filter((it) => it.name || it.secret);
+}
+

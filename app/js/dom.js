@@ -38,6 +38,9 @@ export function clear(el) {
 export const SHARE_MODE = typeof document !== 'undefined' && !!document.getElementById('share-mode');
 /** ステージング（デモ）版：はじめて開いた人に記入例を入れ、上に帯を出す。ページに #demo-mode があればデモ版 */
 export const DEMO_MODE = typeof document !== 'undefined' && !!document.getElementById('demo-mode');
+/** デモ版ごとの保存場所の名前と帯の言葉（同じドメインに試しの版が複数あっても、データが混ざらないように） */
+export const DEMO_STORE = (DEMO_MODE && document.getElementById('demo-mode').dataset.store) || 'demo';
+export const DEMO_LABEL = (DEMO_MODE && document.getElementById('demo-mode').dataset.label) || 'ステージング環境';
 
 let idSeq = 0;
 export function nextId(prefix = 'f') {
@@ -55,7 +58,6 @@ const ICONS = {
   list: 'M9 6.5h11M9 12h11M9 17.5h11M4 6.2l1 1 2-2.2M4 11.7l1 1 2-2.2M4 17.2l1 1 2-2.2',
   print: 'M7 9V3.5h10V9M7 17.5H4.5v-7A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.5v7H17M7 14h10v6.5H7z',
   gear: 'M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7',
-  menu: 'M4 7h16M4 12h16M4 17h16',
   help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8h.01',
   close: 'M6 6l12 12M18 6 6 18',
   plus: 'M12 5v14M5 12h14',
@@ -79,9 +81,10 @@ const ICONS = {
   play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l5.5-3.5z',
 };
 
-/** 設定アプリ風の色つき角丸アイコン（色は CSS の --tile-<color>） */
+/** 以前の色つき角丸アイコン。いまは出さない（文字だけの一覧にする）。呼び出し側を変えずに済むよう残す */
+// eslint-disable-next-line no-unused-vars
 export function tileIcon(name, color) {
-  return h('span', { class: `tile-icon tile-${color}`, 'aria-hidden': 'true' }, icon(name));
+  return null;
 }
 
 export function icon(name) {
