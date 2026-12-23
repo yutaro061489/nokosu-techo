@@ -501,6 +501,14 @@ export function sendoffCount(state) {
   return { communities: named('family.communities'), people: named('family.people') };
 }
 
+/** 「これからも大切にしたい」仲間の集まりのうち、まだ目標になっていないもの（12/23：備えと目標をつなぐ） */
+export function keepCommunities(state) {
+  const rows = Array.isArray(state.answers['family.communities']) ? state.answers['family.communities'] : [];
+  const titles = state.goals.map((g) => g.title);
+  return [...new Set(rows.filter((r) => r?.future === 'keep').map((r) => str(r.name).trim()).filter(Boolean))]
+    .filter((name) => !titles.some((t) => t.includes(name)));
+}
+
 /** 自分用の控え：すべての内容 */
 export function buildFullContent(state) {
   return {

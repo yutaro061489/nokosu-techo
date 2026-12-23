@@ -1817,3 +1817,7 @@ main :is(.group-body, .q, .today, .warnings, .step-summary, .dgroups, .explain, 
 main .lv-card .group-body, main .phone-sheet-list .group-body { box-shadow: none; }
 main .phone-sheet-list .group-body { box-shadow: 0 6px 22px rgba(26, 46, 73, 0.09); }
 main .input:not(.input-compact):not(:focus) { background-color: #fff; box-shadow: inset 0 0 0 1.5px #d4d8dc; }
+
+/* 2026-12-23 これから：備えに書いた「大切にしたい仲間」を、会う目標につなぐ */
+.keep-friends { margin-top: 40px; }
+.keep-friends .goal-group-title { margin-bottom: 14px; }

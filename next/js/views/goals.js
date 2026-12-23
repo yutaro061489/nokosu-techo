@@ -3,7 +3,7 @@
 
 import { h, append, icon, announce, confirmDialog } from '../dom.js';
 import { pageHead, progressBar } from '../components.js';
-import { GOAL_KINDS, GOAL_TITLE_MAX, goalProgress, newGoal, uid } from '../logic.js';
+import { GOAL_KINDS, GOAL_TITLE_MAX, goalProgress, newGoal, uid, keepCommunities } from '../logic.js';
 import { COVER_PHOTOS, OWN_PHOTO_MAX, coverOf } from '../covers.js';
 
 const kindOf = (id) => GOAL_KINDS.find((k) => k.id === id) || GOAL_KINDS[0];
@@ -220,6 +220,7 @@ export function renderGoals(main, ctx) {
   const { store } = ctx;
   const list = byKind(store.state.goals);
   const all = goalProgress(list);
+  const keep = keepCommunities(store.state);
 
   // 上は紺の舞台：大きな見出しと、進めた一歩の黄色い棒（2026-12-16「周りのデザインをもっとダイナミックに」）。
   // 棒は前に見せていた長さから今の長さまで伸びる（初めて開いたときは 0 から。同じなら動かない）
@@ -252,10 +253,24 @@ export function renderGoals(main, ctx) {
               h('span', { class: 'cover-kind', text: k.name }),
               h('span', { class: 'cover-example', text: k.example }),
               h('span', { class: 'cover-write', text: '＋ 書く' })));
-          }))));
+          }))),
+    // 備えに書いた「これからも大切にしたい」仲間を、会う目標につなげる（12/23 監査：2つのゴールをつなぐ）
+    keep.length ? h('section', { class: 'group keep-friends', 'aria-labelledby': 'keep-title' },
+      h('h2', { class: 'goal-group-title', id: 'keep-title', text: '大切にしたい仲間' }),
+      h('ul', { class: 'group-body list' }, keep.map((name) => h('li', null, h('a', {
+        class: 'list-row sonae-row keep-row', href: '#/goal/new/person',
+        onclick: () => { prefill = `${name}の仲間と会う`; },
+      },
+        h('span', { class: 'list-row-text' },
+          h('span', { class: 'list-row-title', text: name }),
+          h('span', { class: 'sonae-sub', text: '会う目標を書く' })),
+        h('span', { class: 'list-row-chevron', 'aria-hidden': 'true' }, icon('chevron'))))))) : null);
 }
 
 // ───────── 目標を足す ─────────
+// 「大切にしたい仲間」から来たときに、目標の欄に先に入れておく文（1回使ったら消す）
+let prefill = '';
+
 export function renderGoalNew(main, ctx, kindId) {
   const { store } = ctx;
   let kind = kindOf(kindId).id;
@@ -274,6 +289,7 @@ export function renderGoalNew(main, ctx, kindId) {
     })));
   };
   showIdeas();
+  if (prefill) { input.value = prefill.slice(0, GOAL_TITLE_MAX); prefill = ''; }
   const name = 'goal-kind';
   const kinds = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': '種類' },
     GOAL_KINDS.map((k) => h('label', { class: 'choice' },
