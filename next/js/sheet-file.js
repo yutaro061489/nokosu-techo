@@ -82,7 +82,7 @@ export function boxHtml({ box, owner, at, openUrl }) {
 <title>${esc(title)}</title><style>${SHEET_CSS}
 ol{padding-left:1.4em;display:grid;gap:6px}a{color:#0066cc;word-break:break-all}</style></head>
 <body><article class="sheet">
-<header class="sheet-head"><p class="sheet-brand">ネクスト手帖</p><h2 class="sheet-title">${esc(title)}</h2>
+<header class="sheet-head"><p class="sheet-brand">next 手帖</p><h2 class="sheet-title">${esc(title)}</h2>
 ${dayText ? `<dl class="sheet-meta"><div><dt>預けた日</dt><dd>${dayText}</dd></div></dl>` : ''}</header>
 <p>このファイルには、${esc(who || '持ち主')}のスマホやパソコンを開ける番号とパスワードが、鍵をかけた形で入っています。合言葉がないと、誰も読めません。</p>
 <section class="sheet-section"><h3 class="sheet-h">開くとき</h3>

@@ -1,4 +1,4 @@
-// ネクスト手帖：純粋関数（DOM・localStorage に触れない）
+// next 手帖：純粋関数（DOM・localStorage に触れない）
 // 進捗計算、今日の1問、開示設定とプレビュー、手続きナビの期限計算、バックアップの検証。
 // Node のテスト（tests/logic.test.js）からも読み込む。
 
@@ -176,11 +176,11 @@ export function parseBackup(text) {
   try {
     obj = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'ファイルを読み取れませんでした。ネクスト手帖で書き出した .json ファイルを選んでください。' };
+    return { ok: false, error: 'ファイルを読み取れませんでした。next 手帖で書き出した .json ファイルを選んでください。' };
   }
   const data = isObj(obj) && obj.app === APP_ID && isObj(obj.data) ? obj.data : obj;
   if (!isObj(data) || !isObj(data.answers) || !isObj(data.settings)) {
-    return { ok: false, error: 'ネクスト手帖のバックアップファイルではないようです。' };
+    return { ok: false, error: 'next 手帖のバックアップファイルではないようです。' };
   }
   const state = normalizeState(data);
   return { ok: true, state, exportedAt: isObj(obj) ? str(obj.exportedAt) : '' };

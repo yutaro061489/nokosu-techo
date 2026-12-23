@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────
-   ネクスト手帖  スタイル（v3：iOS 純正アプリ風）
+   next 手帖  スタイル（v3：iOS 純正アプリ風）
    参考：Apple Human Interface Guidelines（docs/reference/apple-hig.md）
    ・文字は端末のシステムフォント（iPhone・Mac では SF と ヒラギノ角ゴシック）。SF は埋め込まない。
    ・本文 17px（iOS の既定）。文字の大きさ「大」「特大」は html[data-font] で 21px / 24px に。
@@ -1330,7 +1330,7 @@ body.is-locked .skip-link { display: none; }
 .sheet-letter-fold[open] > .sheet-letter-summary::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .sheet-letter-summary::after { transition: none; } }
 
-/* ══════════ ネクスト手帖：これからの目標・備え・安心ボックス ══════════ */
+/* ══════════ next 手帖：これからの目標・備え・安心ボックス ══════════ */
 /* 色つきの角丸アイコンは使わない（文字と細い線だけで並べる） */
 .tile-icon { display: none; }
 .list:has(.tile-icon) { --sep-inset: 16px; }

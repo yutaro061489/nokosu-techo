@@ -1,4 +1,4 @@
-// ネクスト手帖：起動とハッシュルーティング
+// next 手帖：起動とハッシュルーティング
 
 import { createStore } from './store.js';
 import { h, append, clear, icon, announce, confirmDialog, SHARE_MODE, DEMO_MODE, DEMO_STORE, DEMO_LABEL } from './dom.js';
@@ -322,7 +322,7 @@ function renderPage({ focusSelector } = {}) {
   document.body.classList.toggle('is-step', main.classList.contains('has-stepbar'));
 
   const title = main.querySelector('h1');
-  document.title = title && route !== 'home' ? `${title.textContent} | ネクスト手帖` : 'ネクスト手帖';
+  document.title = title && route !== 'home' ? `${title.textContent} | next 手帖` : 'next 手帖';
   updateAppbar(title);
 
   if (isNewPage) {

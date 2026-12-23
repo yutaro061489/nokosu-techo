@@ -24,7 +24,7 @@ export function spareKeyCard(state) {
       h('div', null, h('dt', { text: '解除方法の置き場所' }), h('dd', { text: k.unlockHint || '（未記入）' })),
       holder ? h('div', null, h('dt', { text: '安心ボックスを預けた相手' }), h('dd', { text: holder })) : null,
       k.contact ? h('div', null, h('dt', { text: '困ったときの連絡先' }), h('dd', { text: k.contact })) : null),
-    h('p', { class: 'spare-card-foot', text: owner ? `${owner}　ネクスト手帖` : 'ネクスト手帖' }));
+    h('p', { class: 'spare-card-foot', text: owner ? `${owner}　next 手帖` : 'next 手帖' }));
 }
 
 function field(label, input) {
@@ -143,7 +143,7 @@ export function renderPhone(main, ctx) {
           const owner = ownerName(st());
           const openUrl = `${window.location.origin}${window.location.pathname}#/box`;
           const html = boxHtml({ box: st().vault.box, owner, at, openUrl });
-          const result = await shareOrSave(html, `ネクスト手帖_安心ボックス${owner ? `_${owner.replace(/[\\/:*?"<>|]/g, '')}` : ''}.html`, '安心ボックス（ネクスト手帖）');
+          const result = await shareOrSave(html, `next手帖_安心ボックス${owner ? `_${owner.replace(/[\\/:*?"<>|]/g, '')}` : ''}.html`, '安心ボックス（next 手帖）');
           btn.disabled = false;
           if (result === 'cancel') return;
           store.update((s) => { s.vault.handedAt = at; }, { immediate: true, meta: true });
@@ -179,7 +179,7 @@ export function renderPhone(main, ctx) {
               const btn = e.currentTarget; btn.disabled = true; store.flush();
               const title = '連絡してほしい人のシート';
               const owner = ownerName(st());
-              const result = await shareOrSave(sheetHtml(sendoffSheet(), title), `ネクスト手帖_連絡してほしい人${owner ? `_${owner.replace(/[\\/:*?"<>|]/g, '')}` : ''}.html`, title);
+              const result = await shareOrSave(sheetHtml(sendoffSheet(), title), `next手帖_連絡してほしい人${owner ? `_${owner.replace(/[\\/:*?"<>|]/g, '')}` : ''}.html`, title);
               btn.disabled = false;
               if (result === 'cancel') return;
               markSheet();

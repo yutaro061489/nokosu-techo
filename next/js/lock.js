@@ -43,7 +43,7 @@ export function showLock(settings, { onForgot } = {}) {
     const screen = h('div', { class: 'lock-screen', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'lock-title' },
       h('form', { class: 'lock-box', onsubmit: (e) => { e.preventDefault(); open(); } },
         h('img', { class: 'lock-mark', src: 'img/ill-note.png', alt: '', width: 320, height: 320 }),
-        h('h1', { class: 'lock-title', id: 'lock-title', text: 'ネクスト手帖' }),
+        h('h1', { class: 'lock-title', id: 'lock-title', text: 'next 手帖' }),
         h('label', { class: 'lock-label', for: 'lock-pin', text: '暗証番号' }),
         input,
         msg,

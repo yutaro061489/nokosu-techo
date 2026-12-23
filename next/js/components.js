@@ -343,7 +343,7 @@ export function renderSheet(content, { ownerName = '', kind = 'handover', writte
   const forWhom = content.person ? `${content.person.name}さんへ` : kind === 'read' ? '' : kind === 'sendoff' ? 'ご家族へ' : '自分用の控え';
   const sheet = h('article', { class: 'sheet', 'aria-label': forWhom ? `${forWhom}のシート` : '手帖の内容' },
     h('header', { class: 'sheet-head' },
-      h('p', { class: 'sheet-brand', text: 'ネクスト手帖' }),
+      h('p', { class: 'sheet-brand', text: 'next 手帖' }),
       h('h2', { class: 'sheet-title', text: { full: '手帖の控え（すべての内容）', read: '手帖に書かれていること', sendoff: '連絡してほしい人のシート' }[kind] || '受け渡しシート' }),
       h('dl', { class: 'sheet-meta' },
         forWhom ? h('div', null, h('dt', { text: '宛先' }), h('dd', { text: forWhom })) : null,
@@ -417,5 +417,5 @@ export function emergencyCard(state) {
     rows.length
       ? h('dl', { class: 'spare-card-dl' }, rows.map((r) => h('div', null, h('dt', { text: r.label }), h('dd', { text: r.value }))))
       : h('p', { class: 'spare-card-foot', text: '手帖の「わたしのこと」「家族・大切な人」「医療・介護」を書くと、ここに入ります。' }),
-    h('p', { class: 'spare-card-foot', text: 'ネクスト手帖' }));
+    h('p', { class: 'spare-card-foot', text: 'next 手帖' }));
 }

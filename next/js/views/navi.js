@@ -62,7 +62,7 @@ function taskItem(task, ctx, today, onToggle, groupDue) {
 function printableList(groups, state, today) {
   return h('article', { class: 'sheet' },
     h('header', { class: 'sheet-head' },
-      h('p', { class: 'sheet-brand', text: 'ネクスト手帖' }),
+      h('p', { class: 'sheet-brand', text: 'next 手帖' }),
       h('h2', { class: 'sheet-title', text: '手続きのチェックリスト' }),
       h('dl', { class: 'sheet-meta' },
         state.navi.deathDate ? h('div', null, h('dt', { text: '基準日' }), h('dd', { text: formatDateJa(state.navi.deathDate) })) : null,

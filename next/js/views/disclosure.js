@@ -101,8 +101,8 @@ function personCard(person, ctx, refreshWarnings, previewRenderers) {
               if (!ok) return;
             }
             const sheet = renderSheet(buildViewerContent(store.state, person.id, previewStage[person.id]), { ownerName: ownerName(store.state) });
-            const title = `${person.name}さんへ（ネクスト手帖）`;
-            const result = await shareOrSave(sheetHtml(sheet, title), `ネクスト手帖_${person.name.replace(/[\\/:*?"<>|]/g, '')}さんへ.html`, title);
+            const title = `${person.name}さんへ（next 手帖）`;
+            const result = await shareOrSave(sheetHtml(sheet, title), `next手帖_${person.name.replace(/[\\/:*?"<>|]/g, '')}さんへ.html`, title);
             if (result !== 'cancel') markSheet(store);
             if (result === 'saved') announce('ファイルを保存しました');
           },
