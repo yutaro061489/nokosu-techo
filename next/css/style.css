@@ -1822,16 +1822,25 @@ main .input:not(.input-compact):not(:focus) { background-color: #fff; box-shadow
 .keep-friends { margin-top: 40px; }
 .keep-friends .goal-group-title { margin-bottom: 14px; }
 
-/* 2026-12-23 地の色：クリームから、写真の空と水に合う薄い空色へ。白い紙がはっきり浮く。
-   ユーザーの要望：「背景の色も、もう少し合う色に」 */
+/* 2026-12-23 地と面：iPhone の標準アプリ（ジャーナル・リマインダー・ヘルスケア）にならう。
+   ユーザーの要望：「白い紙がはっきり見えるのはうれしくない。iOS のアプリを参考に」
+   見て分かったこと：地はごく薄い灰色、面は白で影をつけない、区切りは細い線、色は写真と中身にまかせる */
 :root {
-  --bg: #eaf2f7;
-  --bar: #eaf2f7;
+  --bg: #f2f2f7;
+  --bar: #f2f2f7;
   --cell: #ffffff;
-  --cell-hero: #d6e6f2;
-  --press: #d9e5ee;
-  --fill: #dfe9f0;
-  --fill-strong: #cbd9e4;
-  --sep: #d5e0e8;
-  --sep-opaque: #d5e0e8;
+  --cell-hero: #e5e5ea;
+  --press: #e5e5ea;
+  --fill: #e9e9ee;
+  --fill-strong: #d1d1d6;
+  --sep: #e0e0e5;
+  --sep-opaque: #e0e0e5;
 }
+main :is(.group-body, .q, .today, .warnings, .step-summary, .dgroups, .explain, .person-card, .empty, .letter-list, .letter-form,
+  .navi-date, .tasks, .danger-zone, .guide-merits, .guide-faq, .goal-overall, .vault-add-form, .will-way),
+main .phone-sheet-list .group-body, .phone-steps, .phone-sheet, .lv-card, .keep-row { box-shadow: none; }
+main .input:not(.input-compact):not(:focus) { background-color: #f2f2f7; box-shadow: none; }
+/* 入力欄：地の上では白、白い面の上では地と同じ薄い灰色（iPhone の入力欄と同じ考え方） */
+main .input:not(.input-compact):not(:focus) { background-color: #ffffff; }
+main :is(.group-body, .q, .today, .step-summary, .person-card, .letter-form, .navi-date, .vault-add-form, .phone-steps, .phone-sheet, .lv-card)
+  .input:not(.input-compact):not(:focus) { background-color: #f2f2f7; }
