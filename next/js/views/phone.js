@@ -6,9 +6,9 @@
 // 法律事務所に預ける形（案3）も、預ける相手に事務所を書けば、同じファイルで預けられる（事務所側の流れは未定）。
 
 import { h, append, announce, printContent } from '../dom.js';
-import { photoHead, notice } from '../components.js';
-import { phoneSteps, boxStale, ownerName, getPeople, formatDateJa, todayKey } from '../logic.js';
-import { boxHtml, shareOrSave } from '../sheet-file.js';
+import { photoHead, notice, renderSheet } from '../components.js';
+import { phoneSteps, boxStale, ownerName, getPeople, formatDateJa, todayKey, buildSendoffContent, sendoffCount } from '../logic.js';
+import { boxHtml, sheetHtml, shareOrSave } from '../sheet-file.js';
 
 const dayOf = (iso) => (iso ? formatDateJa(todayKey(new Date(iso))) : '');
 
@@ -159,11 +159,34 @@ export function renderPhone(main, ctx) {
     boxSlot);
 
   // ── 4：連絡してほしい人を紙で ──
-  const sheetAt = st().settings.lastSheetAt;
+  // 12/23 監査：手帖ぜんぶの受け渡しシートではなく、連絡してほしい人と見送りの希望だけを1枚にして渡す
+  const cnt = sendoffCount(st());
+  const sheetLine = h('p', { class: 'phone-step-state', role: 'status' });
+  const showSheet = () => { const at = st().settings.lastSheetAt; sheetLine.textContent = at ? `${dayOf(at)}に作りました` : ''; };
+  const sendoffSheet = () => renderSheet(buildSendoffContent(st()), { ownerName: ownerName(st()), kind: 'sendoff' });
+  const markSheet = () => { store.update((s) => { s.settings.lastSheetAt = new Date().toISOString(); }, { immediate: true, meta: true }); showSheet(); refresh(); };
   const s4 = step(4, '連絡してほしい人を紙で渡す',
-    h('p', { class: 'phone-step-text', text: '仲間の集まりと中心の人、知らせてほしい範囲などを、受け渡しシートにして家族に渡します。スマホが開かなくても連絡できます。' }),
-    h('a', { class: 'btn btn-secondary', href: '#/disclosure', text: '受け渡しシートを作る' }),
-    sheetAt ? h('p', { class: 'phone-step-state', text: `${dayOf(sheetAt)}に作りました` }) : null);
+    h('p', { class: 'phone-step-text', text: '仲間の集まりと中心の人、知らせてほしい範囲、見送りの希望を、1枚のシートにして家族に渡します。スマホが開かなくても連絡できます。' }),
+    ...(cnt.communities + cnt.people === 0
+      ? [h('p', { class: 'phone-step-text', id: 'phone-sheet-empty', text: '連絡してほしい人が、まだ書かれていません。先に、仲間の集まりと中心の人を書いてください。' }),
+        h('a', { class: 'btn btn-secondary', href: '#/note/level1', text: '仲間の集まりを書く' })]
+      : [h('p', { class: 'phone-step-text', id: 'phone-sheet-count', text: `いま書かれているのは、仲間の集まり${cnt.communities}つ、家族や大切な人${cnt.people}人です。` }),
+        h('div', { class: 'btn-row' },
+          h('button', { type: 'button', class: 'btn btn-primary needs-print', id: 'phone-sheet-print',
+            onclick: () => { markSheet(); printContent(sendoffSheet(), 'sheet'); } }, h('span', { text: '印刷する' })),
+          h('button', { type: 'button', class: 'btn btn-secondary needs-download', id: 'phone-sheet-send',
+            onclick: async (e) => {
+              const btn = e.currentTarget; btn.disabled = true; store.flush();
+              const title = '連絡してほしい人のシート';
+              const owner = ownerName(st());
+              const result = await shareOrSave(sheetHtml(sendoffSheet(), title), `ネクスト手帖_連絡してほしい人${owner ? `_${owner.replace(/[\\/:*?"<>|]/g, '')}` : ''}.html`, title);
+              btn.disabled = false;
+              if (result === 'cancel') return;
+              markSheet();
+              announce(result === 'saved' ? 'ファイルを保存しました。家族に渡してください。' : 'ファイルを渡しました');
+            } }, h('span', { text: 'ファイルで渡す' }))),
+        h('p', { class: 'phone-step-text' }, '人ごとに見せる内容を分けて渡すときは、', h('a', { href: '#/disclosure', text: '受け渡しシート' }), 'から。')]),
+    sheetLine);
 
   append(main,
     h('p', { class: 'crumb' }, h('a', { href: '#/sonae', text: '備えへ戻る', dataset: { back: '備え' } })),
@@ -172,6 +195,7 @@ export function renderPhone(main, ctx) {
     h('ol', { class: 'phone-steps' }, s1, s2, s3, s4));
   cardBox.append(spareKeyCard(st()));
   showPrinted();
+  showSheet();
   refresh(true);
 }
 

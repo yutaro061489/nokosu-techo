@@ -340,11 +340,11 @@ function repeatEditor(q, ctx, title, hint, describedBy, refreshStatus, rebuild) 
 
 export function renderSheet(content, { ownerName = '', kind = 'handover', writtenAt = '' } = {}) {
   const today = todayKey();
-  const forWhom = content.person ? `${content.person.name}さんへ` : kind === 'read' ? '' : '自分用の控え';
+  const forWhom = content.person ? `${content.person.name}さんへ` : kind === 'read' ? '' : kind === 'sendoff' ? 'ご家族へ' : '自分用の控え';
   const sheet = h('article', { class: 'sheet', 'aria-label': forWhom ? `${forWhom}のシート` : '手帖の内容' },
     h('header', { class: 'sheet-head' },
       h('p', { class: 'sheet-brand', text: 'ネクスト手帖' }),
-      h('h2', { class: 'sheet-title', text: { full: '手帖の控え（すべての内容）', read: '手帖に書かれていること' }[kind] || '受け渡しシート' }),
+      h('h2', { class: 'sheet-title', text: { full: '手帖の控え（すべての内容）', read: '手帖に書かれていること', sendoff: '連絡してほしい人のシート' }[kind] || '受け渡しシート' }),
       h('dl', { class: 'sheet-meta' },
         forWhom ? h('div', null, h('dt', { text: '宛先' }), h('dd', { text: forWhom })) : null,
         content.person ? h('div', null, h('dt', { text: '見てよい時期' }), h('dd', { text: content.stageLabel })) : null,

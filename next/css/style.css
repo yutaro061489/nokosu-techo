@@ -1798,3 +1798,11 @@ main h2 .chip, main h2 .badge { font-family: var(--font-ui); font-weight: 700; }
 /* 備え：スマホの鍵は、3つの段より上に、同じ写真の帯つきのカードで */
 .phone-entry { margin-bottom: 28px; }
 .phone-entry .lv-img { object-position: 50% 28%; }
+
+/* ══ 2026-12-23 監査：ご家族の方へ。手続きより先に、知らせてほしい人と見送りの希望 ══ */
+.navi-first { margin: 0 0 28px; }
+.navi-first-body { display: grid; gap: 18px; }
+.navi-first-h { margin: 0 0 8px; font-size: 1.1rem; font-family: var(--font-head); font-weight: 600; }
+.navi-first-dl { margin: 0; display: grid; gap: 14px; }
+.navi-first-dl dt { font-weight: 700; font-size: 1rem; color: var(--label-2); }
+.navi-first-dl dd { margin: 2px 0 0; font-size: 1.05rem; line-height: 1.7; overflow-wrap: anywhere; }

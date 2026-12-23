@@ -480,6 +480,27 @@ export function buildViewerContent(state, personId, viewStage) {
   return { person, stage: viewStage, stageLabel: stageLabel(viewStage), categories, digital, letters, hidden };
 }
 
+// 連絡してほしい人のシート（2026-12-23 監査）
+// ゴール「携わっていた人が見送ってくれる」ためには、仲間の集まり・中心の人・連絡先が、
+// スマホが開かなくても家族の手元にあることが要る。手帖の中から、その分だけを1枚にまとめる。
+const SENDOFF_GROUPS = [
+  { id: 'contact', name: '知らせてほしい人', ids: ['family.communities', 'family.notify', 'family.people', 'family.first', 'family.addressbook'] },
+  { id: 'wish', name: '見送りの希望', cat: 'funeral' },
+  { id: 'words', name: '伝えたいことば', ids: ['words.friends', 'words.thanks'] },
+];
+export function buildSendoffContent(state) {
+  const categories = SENDOFF_GROUPS.map((g) => {
+    const qs = g.cat ? QUESTIONS.filter((q) => q.cat === g.cat) : g.ids.map((id) => QUESTIONS.find((q) => q.id === id)).filter(Boolean);
+    return { id: g.id, name: g.name, entries: qs.map((q) => ({ id: q.id, title: q.title, lines: formatAnswer(q, state.answers[q.id], state) })).filter((e) => e.lines.length > 0) };
+  });
+  return { person: null, stage: 'all', stageLabel: '', categories, digital: null, letters: [], hidden: [] };
+}
+/** 連絡してほしい相手がいくつ書かれているか（仲間の集まり・家族や大切な人） */
+export function sendoffCount(state) {
+  const named = (id) => (Array.isArray(state.answers[id]) ? state.answers[id] : []).filter((r) => str(r?.name).trim()).length;
+  return { communities: named('family.communities'), people: named('family.people') };
+}
+
 /** 自分用の控え：すべての内容 */
 export function buildFullContent(state) {
   return {
@@ -777,9 +798,10 @@ export function phoneSteps(state) {
   const v = state.vault;
   return [
     { id: 'envelope', done: !!k.unlockHint.trim() },
+    // 4つめ（sheet）：連絡してほしい人が1人も書かれていなければ、紙を作っても済みにしない（12/23 監査）
     { id: 'card', done: !!k.printedAt },
     { id: 'box', done: !!v.box && !!v.handedAt && !boxStale(state) },
-    { id: 'sheet', done: !!state.settings.lastSheetAt },
+    { id: 'sheet', done: !!state.settings.lastSheetAt && Object.values(sendoffCount(state)).some((n) => n > 0) },
   ];
 }
 
