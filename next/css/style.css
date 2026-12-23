@@ -1821,3 +1821,17 @@ main .input:not(.input-compact):not(:focus) { background-color: #fff; box-shadow
 /* 2026-12-23 これから：備えに書いた「大切にしたい仲間」を、会う目標につなぐ */
 .keep-friends { margin-top: 40px; }
 .keep-friends .goal-group-title { margin-bottom: 14px; }
+
+/* 2026-12-23 地の色：クリームから、写真の空と水に合う薄い空色へ。白い紙がはっきり浮く。
+   ユーザーの要望：「背景の色も、もう少し合う色に」 */
+:root {
+  --bg: #eaf2f7;
+  --bar: #eaf2f7;
+  --cell: #ffffff;
+  --cell-hero: #d6e6f2;
+  --press: #d9e5ee;
+  --fill: #dfe9f0;
+  --fill-strong: #cbd9e4;
+  --sep: #d5e0e8;
+  --sep-opaque: #d5e0e8;
+}
